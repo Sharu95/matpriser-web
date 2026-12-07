@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import icon from "@/assets/icon.png";
+
+interface Props {
+  href: string;
+  label: string;
+  inverse?: boolean;
+}
+
+const { href, label, inverse = false } = Astro.props;
+---
+
+<a class:list={["logo", { "logo--inverse": inverse }]} href={href} aria-label={label}>
+  <Image src={icon} alt="" width={34} height={34} densities={[1, 2]} loading="eager" class="logo__icon" />
+  <span class="logo__word" aria-hidden="true">Matpriser</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    min-height: var(--ds-size-hit-target);
+    color: var(--ds-color-text-primary);
+    text-decoration: none;
+    border-radius: var(--ds-radius-md);
+    view-transition-name: site-logo;
+  }
+
+  .logo--inverse {
+    color: var(--ds-color-text-on-inverse);
+    view-transition-name: none;
+  }
+
+  .logo__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--ds-radius-sm);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  .logo__word {
+    font-size: var(--ds-font-heading-sm-size);
+    font-weight: var(--ds-font-display-weight);
+    letter-spacing: var(--ds-font-heading-lg-tracking);
+  }
+</style>

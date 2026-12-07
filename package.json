@@ -1,0 +1,22 @@
+{
+  "name": "matpriser-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs && node scripts/check-tokens.mjs",
+    "dev": "pnpm tokens && astro dev",
+    "build": "pnpm tokens && astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,79 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import FaqList from "@/components/FaqList.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import { LINKS, ui, type Lang } from "@/i18n";
+import { FAQ } from "@/i18n/faq";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const items = FAQ[lang];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer.map((b) => (typeof b === "string" ? b : b.list.join(" "))).join(" "),
+    },
+  })),
+};
+---
+
+<BaseLayout lang={lang} page="help" title={t.meta.helpTitle} description={t.meta.helpDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader eyebrow={t.help.eyebrow} title={t.help.title} lead={t.help.lead} />
+
+  <div class="container help">
+    <FaqList items={items} anchors />
+
+    <aside class="contact" data-reveal="up">
+      <div>
+        <h2 class="t-heading-md">{t.help.contactTitle}</h2>
+        <p class="t-small">{t.help.contactBody}</p>
+      </div>
+      <a class="btn" href={`mailto:${LINKS.email}`}>
+        {t.help.contactCta}<span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .help {
+    display: grid;
+    gap: var(--ds-space-stack-lg);
+    max-width: calc(880px + 2 * var(--ds-space-gutter));
+    margin-left: max(0px, calc((100% - var(--ds-size-content) - 2 * var(--ds-space-gutter)) / 2));
+  }
+
+  .contact {
+    display: grid;
+    gap: var(--ds-space-7);
+    justify-items: start;
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-primitive-orange-3);
+    border-radius: var(--ds-radius-2xl);
+    background:
+      radial-gradient(100% 120% at 100% 100%, var(--ds-primitive-orange-4), transparent 60%),
+      var(--ds-color-surface-warm);
+  }
+
+  .contact > div {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+  }
+
+  @media (min-width: 640px) {
+    .contact {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+</style>

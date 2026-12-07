@@ -1,0 +1,74 @@
+---
+import { ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].steps;
+---
+
+<section class="section steps" aria-labelledby="steps-title">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
+      <h2 id="steps-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+    </div>
+    <ol class="steps__list" data-reveal-group>
+      {
+        t.items.map((item, i) => (
+          <li class="step">
+            <span class="step__num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="t-heading-sm">{item.title}</h3>
+            <p class="t-small">{item.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps__list {
+    position: relative;
+    display: grid;
+    gap: var(--ds-space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: grid;
+    gap: var(--ds-space-3);
+    justify-items: start;
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-2xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-control-md);
+    height: var(--ds-size-control-md);
+    margin-bottom: var(--ds-space-3);
+    border-radius: var(--ds-radius-full);
+    background: linear-gradient(180deg, var(--ds-primitive-orange-7), var(--ds-color-accent-default));
+    box-shadow: var(--ds-shadow-glow);
+    color: var(--ds-color-text-on-accent);
+    font-size: var(--ds-font-heading-sm-size);
+    font-weight: var(--ds-font-display-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 900px) {
+    .steps__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

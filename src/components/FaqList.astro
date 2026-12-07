@@ -1,0 +1,189 @@
+---
+import { LINKS } from "@/i18n";
+import type { FaqItem } from "@/i18n/faq";
+
+interface Props {
+  items: FaqItem[];
+  exclusive?: boolean;
+  anchors?: boolean;
+}
+
+const { items, exclusive = false, anchors = false } = Astro.props;
+const groupName = exclusive ? "faq" : undefined;
+
+// Splits text so the contact email renders as a mailto link.
+const withEmail = (text: string) => text.split(LINKS.email);
+---
+
+<div class="faq" data-reveal-group>
+  {
+    items.map((item) => (
+      <details class="faq__item" name={groupName} id={anchors ? item.id : undefined}>
+        <summary class="faq__q">
+          <span class="t-heading-sm">{item.question}</span>
+          <span class="faq__icon" aria-hidden="true" />
+        </summary>
+        <div class="faq__a">
+          {item.answer.map((block) =>
+            typeof block === "string" ? (
+              <p>
+                {withEmail(block).map((part, i, parts) => (
+                  <>
+                    {part}
+                    {i < parts.length - 1 && <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>}
+                  </>
+                ))}
+              </p>
+            ) : block.ordered ? (
+              <ol>
+                {block.list.map((li) => (
+                  <li>{li}</li>
+                ))}
+              </ol>
+            ) : (
+              <ul>
+                {block.list.map((li) => (
+                  <li>{li}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+{
+  anchors && (
+    <script>
+      const openFromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (target instanceof HTMLDetailsElement) target.open = true;
+      };
+      openFromHash();
+      window.addEventListener("hashchange", openFromHash);
+    </script>
+  )
+}
+
+<style>
+  .faq {
+    display: grid;
+    gap: var(--ds-space-3);
+  }
+
+  .faq__item {
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-sm);
+    transition:
+      box-shadow var(--ds-duration-base) var(--ds-easing-standard),
+      border-color var(--ds-duration-base) var(--ds-easing-standard);
+  }
+
+  .faq__item[open] {
+    border-color: var(--ds-color-border-default);
+    box-shadow: var(--ds-shadow-md);
+  }
+
+  .faq__item::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+    transition:
+      block-size var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth),
+      opacity var(--ds-duration-base) var(--ds-easing-standard),
+      content-visibility var(--ds-motion-spring-smooth-duration) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-5);
+    min-height: var(--ds-size-control-lg);
+    padding: var(--ds-space-5) var(--ds-space-7);
+    border-radius: var(--ds-radius-xl);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: var(--ds-size-control-sm);
+    height: var(--ds-size-control-sm);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-sunken);
+    transition:
+      background-color var(--ds-duration-quick) var(--ds-easing-standard),
+      transform var(--ds-motion-spring-snappy-duration) var(--ds-motion-spring-snappy);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 12px;
+    height: 2px;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-text-primary);
+    translate: -50% -50%;
+  }
+
+  .faq__icon::after {
+    rotate: 90deg;
+  }
+
+  .faq__item[open] .faq__icon {
+    transform: rotate(135deg);
+    background: var(--ds-color-accent-subtle);
+  }
+
+  .faq__a {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    max-width: var(--ds-size-prose);
+    padding: 0 var(--ds-space-7) var(--ds-space-7);
+    color: var(--ds-color-text-secondary);
+  }
+
+  .faq__a :is(ul, ol) {
+    display: grid;
+    gap: var(--ds-space-2);
+    padding-left: var(--ds-space-7);
+  }
+
+  .faq__a li::marker {
+    color: var(--ds-color-accent-text);
+    font-weight: var(--ds-font-label-weight);
+  }
+
+  .faq__a a {
+    color: var(--ds-color-accent-text);
+    font-weight: var(--ds-font-label-weight);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq__item:not([open]):hover {
+      border-color: var(--ds-color-border-default);
+    }
+
+    .faq__q:hover .faq__icon {
+      background: var(--ds-color-accent-subtle);
+    }
+  }
+</style>

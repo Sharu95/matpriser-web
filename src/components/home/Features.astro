@@ -1,0 +1,171 @@
+---
+import Phone from "@/components/Phone.astro";
+import pricetags from "@/assets/screens/pricetags.png";
+import receipt from "@/assets/screens/receipt.png";
+import product from "@/assets/screens/product.png";
+import list from "@/assets/screens/list.png";
+import offers from "@/assets/screens/offers.png";
+import search from "@/assets/screens/search.png";
+import favorites from "@/assets/screens/favorites.png";
+import { ANCHORS, ui, type Lang } from "@/i18n";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].features;
+
+type Key = keyof typeof t.items;
+interface Card {
+  key: Key;
+  screen: ImageMetadata;
+  size: "half" | "third";
+  tone: "plain" | "warm" | "peach";
+}
+
+const cards: Card[] = [
+  { key: "hunter", screen: pricetags, size: "half", tone: "warm" },
+  { key: "receipt", screen: receipt, size: "half", tone: "plain" },
+  { key: "history", screen: product, size: "third", tone: "plain" },
+  { key: "lists", screen: list, size: "third", tone: "peach" },
+  { key: "offers", screen: offers, size: "third", tone: "plain" },
+  { key: "search", screen: search, size: "half", tone: "plain" },
+  { key: "favorites", screen: favorites, size: "half", tone: "warm" },
+];
+---
+
+<section class="section features" id={ANCHORS[lang].features} aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
+      <h2 id="features-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+      <p class="t-lead" data-reveal="up" style="--reveal-delay: 200ms">{t.lead}</p>
+    </div>
+
+    <ul class="bento">
+      {
+        cards.map((c, i) => (
+          <li
+            class:list={["card", `card--${c.size}`, `card--${c.tone}`]}
+            data-reveal="up"
+            style={`--reveal-i: ${i % 3}`}
+          >
+            <div class="card__copy">
+              <h3 class="t-heading-md">{t.items[c.key].title}</h3>
+              <p class="t-small">{t.items[c.key].body}</p>
+            </div>
+            <div class="card__media">
+              <Phone src={c.screen} alt="" sizes="(min-width: 900px) 260px, 60vw" />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    gap: var(--ds-space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--ds-space-7);
+    padding: var(--ds-space-inset-lg) var(--ds-space-inset-lg) 0;
+    overflow: hidden;
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-2xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-sm);
+    transition: box-shadow var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+  }
+
+  .card--warm {
+    background:
+      radial-gradient(120% 80% at 50% 110%, var(--ds-primitive-orange-4), transparent 70%),
+      var(--ds-color-surface-warm);
+    border-color: var(--ds-primitive-orange-3);
+  }
+
+  .card--peach {
+    background:
+      radial-gradient(120% 80% at 50% 110%, var(--ds-color-secondary-default), transparent 70%),
+      var(--ds-color-secondary-subtle);
+    border-color: var(--ds-color-secondary-subtle);
+  }
+
+  .card__copy {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+    max-width: 40ch;
+  }
+
+  .card__media {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 280px;
+    margin-inline: calc(-1 * var(--ds-space-inset-lg));
+    overflow: hidden;
+  }
+
+  .card__media :global(.phone) {
+    width: min(62%, 250px);
+    transition: transform var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      box-shadow: var(--ds-shadow-lg);
+    }
+
+    .card:hover .card__media :global(.phone) {
+      transform: translateY(calc(-1 * var(--ds-motion-distance-lg)));
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 999px) {
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card:last-child {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .bento {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .card--half {
+      grid-column: span 3;
+    }
+
+    .card--third {
+      grid-column: span 2;
+    }
+
+    .card--half .card__media {
+      height: 320px;
+    }
+
+    .card--half .card__media :global(.phone) {
+      width: 230px;
+    }
+
+    .card--third .card__media :global(.phone) {
+      width: 210px;
+    }
+  }
+</style>

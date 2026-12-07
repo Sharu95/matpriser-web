@@ -1,0 +1,357 @@
+---
+import Phone from "@/components/Phone.astro";
+import StoreBadges from "@/components/StoreBadges.astro";
+import product from "@/assets/screens/product.png";
+import search from "@/assets/screens/search.png";
+import receipt from "@/assets/screens/receipt.png";
+import { ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].hero;
+const alt =
+  lang === "nb"
+    ? { product: "Produktside med prisutvikling for Lettrømme 17 %", search: "Søkeresultater for helmelk", receipt: "Skannet kvittering fra KIWI" }
+    : { product: "Product page with price history for sour cream", search: "Search results for whole milk", receipt: "Scanned KIWI receipt" };
+---
+
+<section class="hero">
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__blob hero__blob--a"></span>
+    <span class="hero__blob hero__blob--b"></span>
+  </div>
+
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
+      <h1 class="t-display hero__title" data-reveal="chars">{t.title}</h1>
+      <p class="t-lead hero__lead" data-reveal="up" style="--reveal-delay: 350ms">{t.lead}</p>
+      <div data-reveal="up" style="--reveal-delay: 500ms">
+        <StoreBadges lang={lang} />
+      </div>
+      <dl class="hero__stats" data-reveal-group style="--reveal-delay: 650ms">
+        {
+          t.stats.map((s) => (
+            <div>
+              <dt class="t-caption">{s.label}</dt>
+              <dd class="t-heading-md">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="hero__visual">
+      <div class="hero__phone hero__phone--left" data-reveal="rise" style="--reveal-delay: 250ms">
+        <Phone src={search} alt={alt.search} sizes="(min-width: 900px) 270px, 34vw" eager />
+      </div>
+      <div class="hero__phone hero__phone--right" data-reveal="rise" style="--reveal-delay: 400ms">
+        <Phone src={receipt} alt={alt.receipt} sizes="(min-width: 900px) 270px, 34vw" eager />
+      </div>
+      <div class="hero__phone hero__phone--front" data-reveal="rise" style="--reveal-delay: 100ms">
+        <Phone src={product} alt={alt.product} sizes="(min-width: 900px) 340px, 46vw" eager />
+      </div>
+
+      <div class="chip glass-thin chip--price" data-reveal="up" style="--reveal-delay: 900ms">
+        <span class="chip__icon chip__icon--accent" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
+        </span>
+        <span class="chip__text">
+          <span class="t-caption">{t.chipPrice.label}</span>
+          <span class="t-label">{t.chipPrice.value}</span>
+        </span>
+      </div>
+
+      <div class="chip glass-thin chip--receipt" data-reveal="up" style="--reveal-delay: 1100ms">
+        <span class="chip__icon chip__icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </span>
+        <span class="chip__text">
+          <span class="t-caption">{t.chipReceipt.label}</span>
+          <span class="t-label">{t.chipReceipt.value}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(-1 * (var(--ds-size-header) + var(--ds-size-header-inset)));
+    padding-top: calc(var(--ds-size-header) + var(--ds-size-header-inset) + var(--ds-space-10));
+    padding-bottom: var(--ds-space-11);
+    overflow: clip;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, var(--ds-color-surface-warm), var(--ds-color-bg) 85%);
+    mask-image: linear-gradient(180deg, black 70%, transparent);
+  }
+
+  .hero__blob {
+    position: absolute;
+    border-radius: var(--ds-radius-full);
+    opacity: 0.55;
+    animation: drift var(--ds-duration-ambient) ease-in-out infinite alternate;
+  }
+
+  .hero__blob--a {
+    top: -10%;
+    right: -10%;
+    width: min(900px, 120vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, var(--ds-color-accent-glow), transparent);
+  }
+
+  .hero__blob--b {
+    bottom: -20%;
+    left: -15%;
+    width: min(700px, 100vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, var(--ds-color-secondary-default), transparent);
+    animation-delay: calc(var(--ds-duration-ambient) / -2);
+  }
+
+  @keyframes drift {
+    to {
+      translate: -6% 8%;
+      scale: 1.08;
+    }
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--ds-space-11);
+    align-items: center;
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    justify-items: start;
+  }
+
+  .hero__title {
+    max-width: 11ch;
+  }
+
+  .hero__lead {
+    max-width: 34ch;
+  }
+
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--ds-space-5) var(--ds-space-8);
+    margin-top: var(--ds-space-3);
+    padding-top: var(--ds-space-7);
+    border-top: 1px solid var(--ds-color-border-default);
+  }
+
+  .hero__stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--ds-space-1);
+  }
+
+  .hero__stats dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Phone stack */
+  .hero__visual {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    min-height: 0;
+    padding-block: var(--ds-space-5);
+  }
+
+  .hero__phone {
+    grid-area: 1 / 1;
+  }
+
+  .hero__phone--front {
+    z-index: 2;
+    width: min(46vw, 300px);
+  }
+
+  .hero__phone--left,
+  .hero__phone--right {
+    width: min(34vw, 240px);
+    margin-top: var(--ds-space-10);
+  }
+
+  .hero__phone--left {
+    translate: -62% 0;
+    rotate: -8deg;
+  }
+
+  .hero__phone--right {
+    translate: 62% 0;
+    rotate: 8deg;
+  }
+
+  .chip {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-3) var(--ds-space-5) var(--ds-space-3) var(--ds-space-3);
+    border-radius: var(--ds-radius-full);
+    animation: float var(--ds-duration-float) ease-in-out infinite alternate;
+  }
+
+  .chip__text {
+    display: grid;
+  }
+
+  .chip__text .t-caption {
+    color: var(--ds-color-text-secondary);
+  }
+
+  .chip__icon {
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-control-sm);
+    height: var(--ds-size-control-sm);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .chip__icon svg {
+    width: var(--ds-space-6);
+    height: var(--ds-space-6);
+  }
+
+  .chip__icon--accent {
+    background: var(--ds-color-accent-subtle);
+    color: var(--ds-color-accent-text);
+  }
+
+  .chip__icon--success {
+    background: var(--ds-color-success-subtle);
+    color: var(--ds-color-success-default);
+  }
+
+  .chip--price {
+    top: 18%;
+    left: 0;
+  }
+
+  .chip--receipt {
+    bottom: 14%;
+    right: 0;
+    animation-delay: calc(var(--ds-duration-float) / -2);
+  }
+
+  @keyframes float {
+    to {
+      translate: 0 calc(-1 * var(--ds-motion-distance-md));
+    }
+  }
+
+  /* Scroll-linked depth: back phones drift slower than the front one. */
+  @supports (animation-timeline: scroll()) {
+    .hero__phone--front,
+    .hero__phone--left,
+    .hero__phone--right {
+      animation: var(--parallax) linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .hero__phone--front {
+      --parallax: parallax-front;
+    }
+
+    .hero__phone--left {
+      --parallax: parallax-left;
+    }
+
+    .hero__phone--right {
+      --parallax: parallax-right;
+    }
+  }
+
+  @keyframes parallax-front {
+    to {
+      translate: 0 -6%;
+    }
+  }
+
+  @keyframes parallax-left {
+    to {
+      translate: -66% 4%;
+      rotate: -11deg;
+    }
+  }
+
+  @keyframes parallax-right {
+    to {
+      translate: 66% 4%;
+      rotate: 11deg;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      padding-top: calc(var(--ds-size-header) + var(--ds-size-header-inset) + var(--ds-space-10));
+      padding-bottom: var(--ds-space-11);
+    }
+
+    .hero__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--ds-space-8);
+    }
+
+    .hero__phone--front {
+      width: 340px;
+    }
+
+    .hero__phone--left,
+    .hero__phone--right {
+      width: 270px;
+    }
+
+    .chip--price {
+      left: -4%;
+    }
+
+    .chip--receipt {
+      right: -2%;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .chip {
+      padding-right: var(--ds-space-4);
+    }
+
+    .chip--price {
+      top: 6%;
+    }
+
+    .chip--receipt {
+      bottom: 4%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__phone--front,
+    .hero__phone--left,
+    .hero__phone--right {
+      animation: none;
+    }
+  }
+</style>

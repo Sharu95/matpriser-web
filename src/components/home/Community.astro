@@ -1,0 +1,111 @@
+---
+import { ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].community;
+---
+
+<section class="community" aria-labelledby="community-title">
+  <div class="container">
+    <div class="community__panel">
+      <span class="community__glow" aria-hidden="true"></span>
+      <div class="community__head">
+        <p class="eyebrow community__eyebrow" data-reveal="up">{t.eyebrow}</p>
+        <h2 id="community-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+      </div>
+      <ol class="community__list" data-reveal-group>
+        {
+          t.items.map((item, i) => (
+            <li>
+              <span class="community__num" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 class="t-heading-sm">{item.title}</h3>
+              <p class="t-small">{item.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .community__panel {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--ds-space-stack-xl);
+    padding: var(--ds-space-10) var(--ds-space-inset-lg);
+    overflow: hidden;
+    border-radius: var(--ds-radius-3xl);
+    background: var(--ds-color-surface-inverse);
+    color: var(--ds-color-text-on-inverse);
+  }
+
+  .community__glow {
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    z-index: -1;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: var(--ds-radius-full);
+    background: radial-gradient(closest-side, var(--ds-color-accent-default), transparent);
+    opacity: 0.35;
+  }
+
+  .community__head {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    max-width: 760px;
+  }
+
+  .community__eyebrow {
+    color: var(--ds-color-accent-glow);
+  }
+
+  .community__eyebrow::before {
+    box-shadow: none;
+  }
+
+  .community__list {
+    display: grid;
+    gap: var(--ds-space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .community__list li {
+    display: grid;
+    gap: var(--ds-space-3);
+    padding-top: var(--ds-space-7);
+    border-top: 1px solid var(--ds-primitive-sand-11);
+  }
+
+  .community__list p {
+    color: var(--ds-color-text-on-inverse-muted);
+  }
+
+  .community__num {
+    font-size: var(--ds-font-caption-size);
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    color: var(--ds-color-accent-glow);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 900px) {
+    .community__panel {
+      padding: var(--ds-space-13) var(--ds-space-12);
+    }
+
+    .community__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

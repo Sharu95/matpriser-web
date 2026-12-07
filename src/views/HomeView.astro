@@ -1,0 +1,39 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/home/Hero.astro";
+import Stores from "@/components/home/Stores.astro";
+import Features from "@/components/home/Features.astro";
+import Community from "@/components/home/Community.astro";
+import Steps from "@/components/home/Steps.astro";
+import FaqTeaser from "@/components/home/FaqTeaser.astro";
+import Cta from "@/components/home/Cta.astro";
+import { LINKS, ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].meta;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  name: "Matpriser",
+  operatingSystem: "iOS, Android",
+  applicationCategory: "ShoppingApplication",
+  description: t.description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "NOK" },
+  sameAs: [LINKS.appStore, LINKS.googlePlay, LINKS.instagram],
+};
+---
+
+<BaseLayout lang={lang} page="home" title={t.title} description={t.description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <Hero lang={lang} />
+  <Stores lang={lang} />
+  <Features lang={lang} />
+  <Community lang={lang} />
+  <Steps lang={lang} />
+  <FaqTeaser lang={lang} />
+  <Cta lang={lang} />
+</BaseLayout>

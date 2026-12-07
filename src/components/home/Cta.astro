@@ -1,0 +1,111 @@
+---
+import { Image } from "astro:assets";
+import Phone from "@/components/Phone.astro";
+import StoreBadges from "@/components/StoreBadges.astro";
+import icon from "@/assets/icon.png";
+import login from "@/assets/screens/login.png";
+import { ANCHORS, ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].cta;
+---
+
+<section class="cta" id={ANCHORS[lang].download} aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta__panel">
+      <div class="cta__copy">
+        <Image src={icon} alt="" width={72} height={72} densities={[1, 2]} class="cta__icon" data-reveal="up" />
+        <h2 id="cta-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+        <p class="t-lead cta__lead" data-reveal="up" style="--reveal-delay: 200ms">{t.lead}</p>
+        <div data-reveal="up" style="--reveal-delay: 300ms">
+          <StoreBadges lang={lang} />
+        </div>
+      </div>
+      <div class="cta__media" data-reveal="rise" style="--reveal-delay: 200ms">
+        <Phone src={login} alt="" sizes="(min-width: 900px) 280px, 60vw" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-top: var(--ds-space-section-mobile);
+  }
+
+  .cta__panel {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--ds-space-9);
+    padding: var(--ds-space-10) var(--ds-space-inset-lg) 0;
+    overflow: hidden;
+    border-radius: var(--ds-radius-3xl);
+    background:
+      radial-gradient(80% 90% at 85% 100%, var(--ds-color-secondary-default), transparent 70%),
+      linear-gradient(160deg, var(--ds-primitive-orange-7), var(--ds-color-accent-default) 55%, var(--ds-color-accent-hover));
+    color: var(--ds-color-text-on-accent);
+    box-shadow: var(--ds-shadow-glow);
+  }
+
+  .cta__copy {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    justify-items: start;
+    align-content: center;
+  }
+
+  .cta__icon {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--ds-radius-lg);
+    box-shadow: var(--ds-shadow-lg);
+  }
+
+  .cta__lead {
+    color: var(--ds-color-text-on-accent);
+  }
+
+  .cta__media {
+    display: flex;
+    justify-content: center;
+    height: 320px;
+    overflow: hidden;
+  }
+
+  .cta__media :global(.phone) {
+    width: min(70%, 280px);
+  }
+
+  @media (min-width: 900px) {
+    .cta {
+      padding-top: var(--ds-space-section);
+    }
+
+    .cta__panel {
+      grid-template-columns: 1.2fr 1fr;
+      padding: var(--ds-space-12) var(--ds-space-12) 0;
+    }
+
+    .cta__copy {
+      padding-bottom: var(--ds-space-12);
+    }
+
+    .cta__media {
+      height: 100%;
+      min-height: 380px;
+      align-self: end;
+      position: relative;
+    }
+
+    .cta__media :global(.phone) {
+      position: absolute;
+      top: 0;
+      width: 280px;
+    }
+  }
+</style>

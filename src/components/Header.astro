@@ -1,0 +1,328 @@
+---
+import Logo from "./Logo.astro";
+import { ANCHORS, route, ui, type Lang, type PageKey } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+  page: PageKey | null;
+}
+
+const { lang, page } = Astro.props;
+const t = ui[lang].nav;
+const other: Lang = lang === "nb" ? "en" : "nb";
+const home = route(lang, "home");
+const links = [
+  { href: `${home}#${ANCHORS[lang].features}`, label: t.features, current: false },
+  { href: route(lang, "help"), label: t.help, current: page === "help" },
+  { href: route(lang, "privacy"), label: t.privacy, current: page === "privacy" },
+];
+const download = `${home}#${ANCHORS[lang].download}`;
+const switchHref = route(other, page ?? "home");
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__bar">
+    <Logo href={home} label={t.home} />
+
+    <nav class="site-nav" aria-label={lang === "nb" ? "Hovedmeny" : "Main"}>
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.current ? "page" : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="lang-switch" href={switchHref} hreflang={other} lang={other} aria-label={t.languageLabel}>
+        {other.toUpperCase()}
+      </a>
+      <a class="btn btn--sm site-header__cta" href={download}>{t.download}</a>
+
+      <details class="mobile-nav">
+        <summary aria-label={t.menu}>
+          <span class="mobile-nav__icon" aria-hidden="true"><span></span><span></span></span>
+        </summary>
+        <div class="mobile-nav__panel glass">
+          <ul>
+            {
+              links.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={l.current ? "page" : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={switchHref} hreflang={other} lang={other}>{t.language}</a>
+            </li>
+          </ul>
+          <a class="btn mobile-nav__cta" href={download}>{t.download}</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const menu = document.querySelector<HTMLDetailsElement>(".mobile-nav");
+
+  if (header) {
+    // Hysteresis so the pill does not flicker around the threshold.
+    let scrolled = false;
+    const update = () => {
+      const y = window.scrollY;
+      if (!scrolled && y > 24) scrolled = true;
+      else if (scrolled && y < 8) scrolled = false;
+      header.toggleAttribute("data-scrolled", scrolled);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
+  if (menu) {
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (menu.open = false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--ds-layer-sticky);
+    display: flow-root;
+    height: calc(var(--ds-size-header) + var(--ds-size-header-inset));
+    pointer-events: none;
+    view-transition-name: site-header;
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-7);
+    width: 100%;
+    max-width: calc(var(--ds-size-content) + 2 * var(--ds-space-gutter));
+    height: var(--ds-size-header);
+    margin: var(--ds-size-header-inset) auto 0;
+    padding-inline: var(--ds-space-gutter);
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-xl);
+    background-color: transparent;
+    pointer-events: auto;
+    transition-property: max-width, height, margin, padding, border-color, background-color, box-shadow, backdrop-filter;
+    transition-duration: var(--ds-duration-morph);
+    transition-timing-function: var(--ds-easing-in-out);
+  }
+
+  /* Floating state: the shape contracts first, then the glass fades in. */
+  .site-header[data-scrolled] .site-header__bar {
+    max-width: min(var(--ds-size-header-floating-max), calc(100% - 2 * var(--ds-size-header-floating-offset)));
+    height: var(--ds-size-header-floating);
+    margin-top: var(--ds-size-header-floating-offset);
+    padding-inline: var(--ds-space-5) var(--ds-space-3);
+    border-color: var(--ds-material-glass-regular-border);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-material-glass-regular-fallback);
+    box-shadow: var(--ds-shadow-md);
+    transition-delay: 0ms, 0ms, 0ms, 0ms, var(--ds-duration-quick), var(--ds-duration-quick), var(--ds-duration-quick),
+      var(--ds-duration-quick);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .site-header[data-scrolled] .site-header__bar {
+      background-color: var(--ds-material-glass-regular-tint);
+      -webkit-backdrop-filter: blur(var(--ds-material-glass-regular-blur)) saturate(var(--ds-material-glass-regular-saturate));
+      backdrop-filter: blur(var(--ds-material-glass-regular-blur)) saturate(var(--ds-material-glass-regular-saturate));
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header[data-scrolled] .site-header__bar {
+      background-color: var(--ds-material-glass-regular-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .site-nav {
+    display: none;
+    margin-inline: auto;
+  }
+
+  .site-nav ul,
+  .mobile-nav ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: var(--ds-space-2);
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ds-size-control-sm);
+    padding-inline: var(--ds-space-4);
+    border-radius: var(--ds-radius-full);
+    color: var(--ds-color-text-secondary);
+    font-size: var(--ds-font-label-size);
+    font-weight: var(--ds-font-label-weight);
+    text-decoration: none;
+    transition:
+      color var(--ds-duration-instant) var(--ds-easing-standard),
+      background-color var(--ds-duration-instant) var(--ds-easing-standard);
+  }
+
+  .site-nav a[aria-current="page"] {
+    color: var(--ds-color-text-primary);
+    background: var(--ds-color-surface-sunken);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover {
+      color: var(--ds-color-text-primary);
+    }
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    margin-left: auto;
+  }
+
+  .lang-switch {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ds-size-control-sm);
+    min-height: var(--ds-size-control-sm);
+    border-radius: var(--ds-radius-full);
+    color: var(--ds-color-text-secondary);
+    font-size: var(--ds-font-caption-size);
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lang-switch:hover {
+      color: var(--ds-color-text-primary);
+      background: var(--ds-color-surface-sunken);
+    }
+  }
+
+  .site-header__cta {
+    display: none;
+  }
+
+  /* Mobile menu */
+  .mobile-nav {
+    position: relative;
+  }
+
+  .mobile-nav summary {
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-hit-target);
+    height: var(--ds-size-hit-target);
+    border-radius: var(--ds-radius-full);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mobile-nav summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-nav__icon {
+    display: grid;
+    gap: 5px;
+    width: 18px;
+  }
+
+  .mobile-nav__icon span {
+    display: block;
+    height: 2px;
+    border-radius: var(--ds-radius-full);
+    background: currentColor;
+    transition: transform var(--ds-motion-spring-snappy-duration) var(--ds-motion-spring-snappy);
+  }
+
+  .mobile-nav[open] .mobile-nav__icon span:first-child {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  .mobile-nav[open] .mobile-nav__icon span:last-child {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+
+  .mobile-nav__panel {
+    position: absolute;
+    top: calc(100% + var(--ds-space-4));
+    right: 0;
+    display: grid;
+    gap: var(--ds-space-5);
+    width: min(320px, calc(100vw - 2 * var(--ds-space-5)));
+    padding: var(--ds-space-5);
+    border-radius: var(--ds-radius-xl);
+    transform-origin: top right;
+    animation: menu-in var(--ds-motion-spring-snappy-duration) var(--ds-motion-spring-snappy);
+  }
+
+  .mobile-nav__panel ul {
+    display: grid;
+  }
+
+  .mobile-nav__panel li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--ds-size-hit-target);
+    padding-inline: var(--ds-space-3);
+    border-radius: var(--ds-radius-md);
+    font-size: var(--ds-font-heading-sm-size);
+    font-weight: var(--ds-font-heading-sm-weight);
+    letter-spacing: var(--ds-font-heading-sm-tracking);
+    text-decoration: none;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(var(--ds-motion-scale-enter)) translateY(calc(-1 * var(--ds-motion-distance-sm)));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .site-nav,
+    .site-header__cta {
+      display: flex;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+  }
+</style>

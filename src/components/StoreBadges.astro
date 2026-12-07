@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets";
+import appStoreNb from "@/assets/badges/appstore-nb.svg";
+import appStoreEn from "@/assets/badges/appstore-en.svg";
+import playNb from "@/assets/badges/play-nb.png";
+import playEn from "@/assets/badges/play-en.png";
+import { LINKS, ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+  align?: "start" | "center";
+}
+
+const { lang, align = "start" } = Astro.props;
+const t = ui[lang].badges;
+const appStore = lang === "nb" ? appStoreNb : appStoreEn;
+const play = lang === "nb" ? playNb : playEn;
+---
+
+<ul class:list={["badges", `badges--${align}`]}>
+  <li>
+    <a class="badge" href={LINKS.appStore} rel="noopener">
+      <Image src={appStore} alt={t.appStore} height={48} class="badge__img" loading="eager" />
+    </a>
+  </li>
+  <li>
+    <a class="badge" href={LINKS.googlePlay} rel="noopener">
+      <Image src={play} alt={t.googlePlay} height={48} densities={[1, 2]} class="badge__img" loading="eager" />
+    </a>
+  </li>
+</ul>
+
+<style>
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges--center {
+    justify-content: center;
+  }
+
+  .badge {
+    display: block;
+    border-radius: var(--ds-radius-md);
+    transition: transform var(--ds-motion-spring-micro-duration) var(--ds-motion-spring-micro);
+  }
+
+  .badge:active {
+    transform: scale(var(--ds-motion-scale-press));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .badge:hover {
+      transform: translateY(calc(-1 * var(--ds-motion-distance-lift)));
+    }
+  }
+
+  .badge__img {
+    width: auto;
+    height: var(--ds-size-badge);
+  }
+</style>

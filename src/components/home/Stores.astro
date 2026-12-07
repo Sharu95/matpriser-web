@@ -1,0 +1,138 @@
+---
+import meny from "@/assets/stores/meny.svg";
+import kiwi from "@/assets/stores/kiwi.svg";
+import rema from "@/assets/stores/rema.svg";
+import extra from "@/assets/stores/coop-extra-circle.svg";
+import spar from "@/assets/stores/spar.svg";
+import joker from "@/assets/stores/joker.svg";
+import bunnpris from "@/assets/stores/bunnpris.svg";
+import oda from "@/assets/stores/oda.svg";
+import obs from "@/assets/stores/coop-obs-circle.svg";
+import prix from "@/assets/stores/coop-prix-circle.svg";
+import { ui, type Lang } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const stores = [
+  { src: meny, name: "MENY" },
+  { src: kiwi, name: "KIWI" },
+  { src: rema, name: "REMA 1000" },
+  { src: extra, name: "Coop Extra" },
+  { src: spar, name: "SPAR" },
+  { src: joker, name: "Joker" },
+  { src: bunnpris, name: "Bunnpris" },
+  { src: oda, name: "Oda" },
+  { src: obs, name: "Coop Obs" },
+  { src: prix, name: "Coop Prix" },
+];
+---
+
+<section class="stores" aria-labelledby="stores-title">
+  <div class="container">
+    <h2 id="stores-title" class="t-caption stores__title" data-reveal="up">{ui[lang].stores.title}</h2>
+  </div>
+  <div class="stores__viewport" data-reveal="up" style="--reveal-delay: 150ms">
+    <div class="stores__track">
+      {
+        [0, 1].map((copy) => (
+          <ul class="stores__list" aria-hidden={copy === 1 ? "true" : undefined}>
+            {stores.map((s) => (
+              <li>
+                <img src={s.src.src} alt={copy === 0 ? s.name : ""} width={s.src.width} height={s.src.height} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .stores {
+    display: grid;
+    gap: var(--ds-space-7);
+    padding-block: var(--ds-space-9) var(--ds-space-5);
+  }
+
+  .stores__title {
+    text-align: center;
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    text-transform: uppercase;
+  }
+
+  .stores__viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+
+  .stores__track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--ds-duration-marquee) linear infinite;
+  }
+
+  .stores__viewport:hover .stores__track,
+  .stores__viewport:focus-within .stores__track {
+    animation-play-state: paused;
+  }
+
+  .stores__list {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-12);
+    padding: 0 var(--ds-space-12) 0 0;
+    list-style: none;
+  }
+
+  .stores__list img {
+    width: auto;
+    height: var(--ds-space-8);
+    max-width: 120px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.6;
+    transition:
+      filter var(--ds-duration-base) var(--ds-easing-standard),
+      opacity var(--ds-duration-base) var(--ds-easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stores__list img:hover {
+      filter: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stores__track {
+      width: auto;
+      animation: none;
+    }
+
+    .stores__viewport {
+      mask-image: none;
+    }
+
+    .stores__list {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--ds-space-8);
+      padding: 0 var(--ds-space-gutter);
+    }
+
+    .stores__list[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>

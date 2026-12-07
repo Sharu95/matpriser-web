@@ -1,0 +1,102 @@
+# Matpriser web – design system
+
+Source of truth for values: `tokens/tokens.json` (DTCG). Generated output: `src/styles/tokens.css` (`pnpm tokens`; never edit by hand). `scripts/check-tokens.mjs` fails the build when code references an undefined `--ds-*` variable.
+
+## 1. Brand and personality
+
+| Input | Value |
+|---|---|
+| Accent | Matpriser orange `#f37920` (app primary `hsl(22.93 92.59% 52.35%)`) |
+| Secondary | Peach `#ffdeae`, brown `#7a5a3a` (app auth screen) |
+| Neutrals | Warm "sand", never pure grey |
+| Font | Manrope Variable (OFL), self-hosted via Fontsource, metric-matched Arial fallback |
+| Theme | Light only |
+| Materials | Glass for floating chrome; solid surfaces for content |
+| Platforms | Static web (Astro → GitHub Pages) |
+
+Adjectives: **warm, clear, quick, trustworthy, a little playful.**
+
+Dials:
+- **Energy: calm–medium.** Springs without bounce, except `snappy` (0.1). Motion is felt, not noticed.
+- **Softness: high.** Large radii (`xl`–`3xl` on cards and panels), pill buttons.
+- **Depth: low–medium.** Hairline plus soft warm shadows. Glass only on chrome.
+- **Density: airy.** Section rhythm of 80/128px, content width 1160px.
+- **Color: restrained.** Sand carries the page. Orange marks actions, emphasis, glow and one hero panel per page.
+
+## 2. Principles
+
+1. Product first: real app screenshots carry the story. Decoration never competes with them.
+2. One accent moment per viewport (hero glow, the CTA panel, a warm card), not everywhere.
+3. Content is readable without JS and without motion. Reveals only enhance.
+4. Every value comes from a token. If a value is missing, add a token.
+
+## 3. Foundations
+
+- **Color**: 12-step `sand` and `orange` scales, plus `peach` and `green`. Use semantic roles (`color.text.secondary`, `color.accent.text`, …) in components.
+  - Orange text uses `accent.text` (orange-11, ≥ 4.5:1 on sand-1).
+  - Text on orange is `text.onAccent` (sand-12, ≥ 5:1 across the orange gradient). White on orange-9 is 2.8:1 and is never used.
+- **Type** (Manrope):
+  - Display 44–88px/800 with −0.045em tracking, fluid with `clamp`.
+  - Headings lg/md/sm.
+  - Body 17/450/1.6. Lead is fluid at 18–21px.
+  - Eyebrow 13/700, uppercase, +0.09em.
+  - Tabular figures for numbers.
+- **Space**: 4px base (`space.0–14`), with semantic `inset`, `stack`, `gutter` and `section` roles.
+- **Radius**: `xs 4` → `3xl 40`, plus `full`. Cards use `2xl`, big panels use `3xl`, buttons use `full`. Nested radius = outer − padding.
+- **Shadow**: `sm`, `md` and `lg` are layered warm shadows with a 1px ring. `glow` is the orange halo for CTAs.
+
+## 4. Materials
+
+| Material | Recipe | Use | Fallback |
+|---|---|---|---|
+| `glass.regular` | blur 20 · saturate 1.6 · sand tint 65% · white 65% edge · `shadow.md` | Floating header pill, mobile menu | `glass.fallback.regular` (sand 95%) |
+| `glass.thin` | blur 14 · saturate 1.4 · white 55% · `shadow.lg` | Floating chips over the phone stack | white 94% |
+
+Rules:
+- Apply glass with `.glass` / `.glass-thin` only.
+- The `@supports` and `prefers-reduced-transparency` fallbacks are built in.
+- Never put glass on glass.
+- Never use glass for reading surfaces such as FAQ panels or prose. Those use `surface.default`.
+
+## 5. Motion
+
+| Role | Token |
+|---|---|
+| Press | `scale.press` 0.97 with `spring.micro` |
+| Hover lift / arrows | `spring.snappy` with `distance.lift` / `distance.sm` |
+| Accordion, card media | `spring.smooth` (height via `interpolate-size`) |
+| Header morph | `duration.morph` and `easing.inOut`. The shape changes first; the glass fades in after `duration.quick`. |
+| Heading reveal | Per character: blur `motion.blur.enter` → 0, `distance.md` rise, `duration.reveal`, `easing.enter`, staggered by `staggerChar` |
+| Block reveal | `up` (`distance.lg`) or `rise` (`distance.xl`, scale `scale.enter` and blur), staggered by `stagger` and capped at 6 |
+| Page transitions | Cross-document View Transitions: crossfade plus `distance.md`. The logo and header persist (`view-transition-name`). |
+| Ambient | Hero blobs drift (`duration.ambient`), chips float (`duration.float`), store marquee (`duration.marquee`, pauses on hover) |
+| Scroll-linked | Hero phones get parallax through `animation-timeline: scroll()` (feature-detected). It uses only `translate` and `rotate`, so it composes with reveals. |
+
+Reduced motion:
+- `.js-reveal` is never set, so all content is visible at once.
+- Durations collapse to 1ms.
+- Parallax, the marquee and the ambient loops stop. The marquee becomes a wrapped logo grid.
+
+Springs are defined as `{ duration, bounce }`. They are generated to `linear()` easings plus settle durations (`--ds-motion-spring-*-duration`).
+
+## 6. Components
+
+| Component | File | Notes |
+|---|---|---|
+| Header | `src/components/Header.astro` | Transparent at the top. It becomes a glass pill on scroll (hysteresis 24/8px). The mobile menu uses `<details>`. |
+| Footer | `src/components/Footer.astro` | Sunken surface |
+| Logo | `src/components/Logo.astro` | App icon plus wordmark |
+| Button | `.btn`, `.btn--ghost`, `.btn--sm` in `global.css` | Dark pill as primary. Orange is reserved for panels and glow. |
+| Store badges | `src/components/StoreBadges.astro` | Official Apple and Google badges per language. Do not restyle them. |
+| Phone | `src/components/Phone.astro` | Framed screenshot, responsive WebP |
+| FAQ | `src/components/FaqList.astro` | Animated `<details>`, optional exclusive group, hash deep links |
+| Page header | `src/components/PageHeader.astro` | Warm gradient intro for subpages |
+| Eyebrow / text styles | `.eyebrow`, `.t-*` in `global.css` | |
+
+## 7. Do / don't
+
+- **Do** use `t-heading-*` / `t-display`. **Don't** set font sizes inline.
+- **Do** put one orange "moment" per section. **Don't** make every card warm.
+- **Do** use glass on chrome that floats over imagery. **Don't** use it on cards, FAQ items or prose.
+- **Do** keep hover effects under `(hover: hover) and (pointer: fine)`. Touch devices get press feedback.
+- **Don't** use white text on orange-9 (2.8:1).

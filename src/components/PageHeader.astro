@@ -1,0 +1,59 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="page-header__bg" aria-hidden="true"></div>
+  <div class="container page-header__inner">
+    <p class="eyebrow" data-reveal="up">{eyebrow}</p>
+    <h1 class="t-heading-lg page-header__title" data-reveal="chars">{title}</h1>
+    {
+      lead && (
+        <p class="t-lead" data-reveal="up" style="--reveal-delay: 250ms">
+          {lead}
+        </p>
+      )
+    }
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(-1 * (var(--ds-size-header) + var(--ds-size-header-inset)));
+    padding-top: calc(var(--ds-size-header) + var(--ds-size-header-inset) + var(--ds-space-11));
+    padding-bottom: var(--ds-space-11);
+    overflow: clip;
+  }
+
+  .page-header__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 90% at 90% 0%, var(--ds-primitive-orange-4), transparent 70%),
+      linear-gradient(180deg, var(--ds-color-surface-warm), var(--ds-color-bg));
+  }
+
+  .page-header__inner {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    justify-items: start;
+  }
+
+  .page-header__title {
+    max-width: 18ch;
+  }
+
+  .page-header .t-lead {
+    max-width: 52ch;
+  }
+</style>

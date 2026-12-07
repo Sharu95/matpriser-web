@@ -1,0 +1,125 @@
+---
+import Logo from "./Logo.astro";
+import { ANCHORS, LINKS, route, ui, type Lang, type PageKey } from "@/i18n";
+
+interface Props {
+  lang: Lang;
+  page: PageKey | null;
+}
+
+const { lang, page } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === "nb" ? "en" : "nb";
+const home = route(lang, "home");
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <Logo href={home} label={t.nav.home} />
+      <p class="t-small">{t.footer.tagline}</p>
+    </div>
+
+    <nav class="footer__cols" aria-label="Footer">
+      <div>
+        <h2 class="t-caption footer__title">{t.footer.product}</h2>
+        <ul>
+          <li><a href={`${home}#${ANCHORS[lang].features}`}>{t.nav.features}</a></li>
+          <li><a href={LINKS.appStore} rel="noopener">App Store</a></li>
+          <li><a href={LINKS.googlePlay} rel="noopener">Google Play</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="t-caption footer__title">{t.footer.support}</h2>
+        <ul>
+          <li><a href={route(lang, "help")}>{t.nav.help}</a></li>
+          <li><a href={route(lang, "privacy")}>{t.nav.privacy}</a></li>
+          <li>
+            <a href={route(other, page ?? "home")} hreflang={other} lang={other}>{t.nav.language}</a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="t-caption footer__title">{t.footer.contact}</h2>
+        <ul>
+          <li><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
+          <li><a href={LINKS.instagram} rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="container footer__bottom t-caption">
+    <span>© {year} {t.footer.rights}</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--ds-space-section-mobile);
+    border-top: 1px solid var(--ds-color-border-subtle);
+    background: var(--ds-color-surface-sunken);
+  }
+
+  .footer__inner {
+    display: grid;
+    gap: var(--ds-space-stack-lg);
+    padding-block: var(--ds-space-11) var(--ds-space-9);
+  }
+
+  .footer__brand {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+    align-content: start;
+  }
+
+  .footer__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--ds-space-stack-lg) var(--ds-space-8);
+  }
+
+  .footer__title {
+    margin-bottom: var(--ds-space-stack-xs);
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    text-transform: uppercase;
+  }
+
+  .footer ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ds-size-control-sm);
+    color: var(--ds-color-text-secondary);
+    font-size: var(--ds-font-small-size);
+    text-decoration: none;
+    transition: color var(--ds-duration-instant) var(--ds-easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer li a:hover {
+      color: var(--ds-color-text-primary);
+    }
+  }
+
+  .footer__bottom {
+    padding-block: var(--ds-space-7);
+    border-top: 1px solid var(--ds-color-border-subtle);
+  }
+
+  @media (min-width: 900px) {
+    .footer {
+      margin-top: var(--ds-space-section);
+    }
+
+    .footer__inner {
+      grid-template-columns: 1fr 1.6fr;
+    }
+  }
+</style>
