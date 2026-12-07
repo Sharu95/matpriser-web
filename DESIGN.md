@@ -49,14 +49,23 @@ Dials:
 
 | Material | Recipe | Use | Fallback |
 |---|---|---|---|
-| `glass.regular` | blur 20 · saturate 1.6 · sand tint 65% · white 65% edge · `shadow.md` | Floating header pill, mobile menu | `glass.fallback.regular` (sand 95%) |
+| `glass.regular` | blur 20 · saturate 1.6 · sand tint 82% · white 65% edge · `shadow.md` | Floating header pill | `glass.fallback.regular` (sand 95%) |
 | `glass.thin` | blur 14 · saturate 1.4 · white 55% · `shadow.lg` | Floating chips over the phone stack | white 94% |
 
 Rules:
 - Apply glass with `.glass` / `.glass-thin` only.
 - The `@supports` and `prefers-reduced-transparency` fallbacks are built in.
-- Never put glass on glass.
+- Never put glass on glass. The mobile menu opens from the glass header, so it uses a solid `surface.default` with `shadow.lg`.
 - Never use glass for reading surfaces such as FAQ panels or prose. Those use `surface.default`.
+- The header tint is 82% so that nav text keeps ≥ 4.5:1 over the dark Community panel.
+
+### Panels
+
+| Panel | Use |
+|---|---|
+| Accent panel (orange gradient, `shadow.glow`) | One per page: the download CTA. Focus rings inside it use `text.onAccent`. |
+| Inverse panel (`surface.inverse`) | Gives a section contrast and rhythm on long pages (Community). Text uses `text.onInverse` and `text.onInverseMuted`. |
+| Warm card (`surface.warm` + `accent.wash`) | At most one per grid, for the lead feature. |
 
 ## 5. Motion
 
@@ -65,15 +74,16 @@ Rules:
 | Press | `scale.press` 0.97 with `spring.micro` |
 | Hover lift / arrows | `spring.snappy` with `distance.lift` / `distance.sm` |
 | Accordion, card media | `spring.smooth` (height via `interpolate-size`) |
-| Header morph | `duration.morph` and `easing.inOut`. The shape changes first; the glass fades in after `duration.quick`. |
-| Heading reveal | Per character: blur `motion.blur.enter` → 0, `distance.md` rise, `duration.reveal`, `easing.enter`, staggered by `staggerChar` |
-| Block reveal | `up` (`distance.lg`) or `rise` (`distance.xl`, scale `scale.enter` and blur), staggered by `stagger` and capped at 6 |
+| Header morph | `duration.morph` and `easing.inOut`. The shape changes first; the glass fades in after `duration.quick`. This is a deliberate exception to "transform and opacity only": one element, triggered once per scroll direction change. |
+| Heading reveal | Per character, split at build time (`SplitChars`): blur `motion.blur.enter` → 0, `distance.md` rise, `duration.reveal`, `easing.enter`, staggered by `staggerChar` with the index capped at 24 |
+| Block reveal | `up` (`distance.lg`) or `rise` (`distance.xl` and `scale.enter`, no blur on images), staggered by `stagger` and capped at 6. Put `data-reveal` on a wrapper when the element has its own transitions (cards, FAQ items). |
 | Page transitions | Cross-document View Transitions: crossfade plus `distance.md`. The logo and header persist (`view-transition-name`). |
-| Ambient | Hero blobs drift (`duration.ambient`), chips float (`duration.float`), store marquee (`duration.marquee`, pauses on hover) |
+| Ambient | Hero blobs drift (`duration.ambient`), chips float (`duration.float`), store marquee (`duration.marquee`, with a pause button and hover pause) |
 | Scroll-linked | Hero phones get parallax through `animation-timeline: scroll()` (feature-detected). It uses only `translate` and `rotate`, so it composes with reveals. |
 
 Reduced motion:
 - `.js-reveal` is never set, so all content is visible at once.
+- When the reveal script fails, a 2.5 s fallback in the head removes `.js-reveal`.
 - Durations collapse to 1ms.
 - Parallax, the marquee and the ambient loops stop. The marquee becomes a wrapped logo grid.
 
@@ -88,7 +98,7 @@ Springs are defined as `{ duration, bounce }`. They are generated to `linear()` 
 | Logo | `src/components/Logo.astro` | App icon plus wordmark |
 | Button | `.btn`, `.btn--ghost`, `.btn--sm` in `global.css` | Dark pill as primary. Orange is reserved for panels and glow. |
 | Store badges | `src/components/StoreBadges.astro` | Official Apple and Google badges per language. Do not restyle them. |
-| Phone | `src/components/Phone.astro` | Framed screenshot, responsive WebP |
+| Phone | `src/components/Phone.astro` | Screenshot exports already include the device frame and shadow on a transparent background. Responsive WebP; `priority` only for the LCP image. |
 | FAQ | `src/components/FaqList.astro` | Animated `<details>`, optional exclusive group, hash deep links |
 | Page header | `src/components/PageHeader.astro` | Warm gradient intro for subpages |
 | Eyebrow / text styles | `.eyebrow`, `.t-*` in `global.css` | |

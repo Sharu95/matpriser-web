@@ -7,10 +7,11 @@ interface Props {
   alt: string;
   sizes: string;
   eager?: boolean;
+  priority?: boolean;
   class?: string;
 }
 
-const { src, alt, sizes, eager = false, class: className } = Astro.props;
+const { src, alt, sizes, eager = false, priority = false, class: className } = Astro.props;
 ---
 
 <Image
@@ -22,7 +23,7 @@ const { src, alt, sizes, eager = false, class: className } = Astro.props;
   format="webp"
   quality={82}
   loading={eager ? "eager" : "lazy"}
-  fetchpriority={eager ? "high" : undefined}
+  fetchpriority={priority ? "high" : undefined}
   class:list={["phone", className]}
 />
 

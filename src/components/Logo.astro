@@ -5,14 +5,13 @@ import icon from "@/assets/icon.png";
 interface Props {
   href: string;
   label: string;
-  inverse?: boolean;
 }
 
-const { href, label, inverse = false } = Astro.props;
+const { href, label } = Astro.props;
 ---
 
-<a class:list={["logo", { "logo--inverse": inverse }]} href={href} aria-label={label}>
-  <Image src={icon} alt="" width={34} height={34} densities={[1, 2]} loading="eager" class="logo__icon" />
+<a class="logo" href={href} aria-label={label}>
+  <Image src={icon} alt="" width={34} height={34} densities={[1, 2]} class="logo__icon" />
   <span class="logo__word" aria-hidden="true">Matpriser</span>
 </a>
 
@@ -25,17 +24,11 @@ const { href, label, inverse = false } = Astro.props;
     color: var(--ds-color-text-primary);
     text-decoration: none;
     border-radius: var(--ds-radius-md);
-    view-transition-name: site-logo;
-  }
-
-  .logo--inverse {
-    color: var(--ds-color-text-on-inverse);
-    view-transition-name: none;
   }
 
   .logo__icon {
-    width: 34px;
-    height: 34px;
+    width: var(--ds-space-8);
+    height: var(--ds-space-8);
     border-radius: var(--ds-radius-sm);
     box-shadow: var(--ds-shadow-sm);
   }
@@ -43,6 +36,6 @@ const { href, label, inverse = false } = Astro.props;
   .logo__word {
     font-size: var(--ds-font-heading-sm-size);
     font-weight: var(--ds-font-display-weight);
-    letter-spacing: var(--ds-font-heading-lg-tracking);
+    letter-spacing: var(--ds-font-heading-md-tracking);
   }
 </style>

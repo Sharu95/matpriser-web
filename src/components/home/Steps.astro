@@ -1,4 +1,5 @@
 ---
+import SplitChars from "@/components/SplitChars.astro";
 import { ui, type Lang } from "@/i18n";
 
 interface Props {
@@ -13,7 +14,7 @@ const t = ui[lang].steps;
   <div class="container">
     <div class="section-head section-head--center">
       <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
-      <h2 id="steps-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+      <h2 id="steps-title" class="t-heading-lg" data-reveal="chars"><SplitChars text={t.title} /></h2>
     </div>
     <ol class="steps__list" data-reveal-group>
       {
@@ -58,9 +59,8 @@ const t = ui[lang].steps;
     height: var(--ds-size-control-md);
     margin-bottom: var(--ds-space-3);
     border-radius: var(--ds-radius-full);
-    background: linear-gradient(180deg, var(--ds-primitive-orange-7), var(--ds-color-accent-default));
-    box-shadow: var(--ds-shadow-glow);
-    color: var(--ds-color-text-on-accent);
+    background: var(--ds-color-accent-subtle);
+    color: var(--ds-color-accent-text);
     font-size: var(--ds-font-heading-sm-size);
     font-weight: var(--ds-font-display-weight);
     font-variant-numeric: tabular-nums;

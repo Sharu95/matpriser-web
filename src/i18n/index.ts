@@ -14,6 +14,10 @@ export const withBase = (path: string) => `${BASE}${path}`;
 
 export const route = (lang: Lang, page: PageKey) => withBase(ROUTES[lang][page]);
 
+export const otherLang = (lang: Lang): Lang => (lang === "nb" ? "en" : "nb");
+
+export const switchRoute = (lang: Lang, page: PageKey | null) => route(otherLang(lang), page ?? "home");
+
 export const ANCHORS: Record<Lang, { features: string; download: string }> = {
   nb: { features: "funksjoner", download: "last-ned" },
   en: { features: "features", download: "download" },
@@ -24,6 +28,7 @@ export const LINKS = {
   googlePlay: "https://play.google.com/store/apps/details?id=com.seva.matpriser",
   instagram: "https://instagram.com/matpriser.io",
   email: "kontakt@matpriser.io",
+  mailto: "mailto:kontakt@matpriser.io",
 } as const;
 
 export const ui = {
@@ -43,9 +48,9 @@ export const ui = {
       privacy: "Personvern",
       download: "Last ned",
       home: "Matpriser, til forsiden",
+      main: "Hovedmeny",
       menu: "Meny",
       language: "English",
-      languageLabel: "Switch to English",
       skip: "Hopp til innhold",
     },
     badges: { appStore: "Last ned fra App Store", googlePlay: "Last ned på Google Play" },
@@ -60,8 +65,13 @@ export const ui = {
       ],
       chipPrice: { label: "Lettrømme 17 %", value: "Prishistorikk" },
       chipReceipt: { label: "Kvittering skannet", value: "11 priser lagt inn" },
+      alts: {
+        product: "Produktside med prisutvikling for Lettrømme 17 %",
+        search: "Søkeresultater for helmelk",
+        receipt: "Skannet kvittering fra KIWI",
+      },
     },
-    stores: { title: "Priser og tilbudsaviser fra de største kjedene" },
+    stores: { title: "Priser og tilbudsaviser fra de største kjedene", pause: "Pause logoer", play: "Spill av logoer" },
     features: {
       eyebrow: "Funksjoner",
       title: "Alt du trenger for en smartere handletur.",
@@ -127,13 +137,18 @@ export const ui = {
     },
     privacy: { eyebrow: "Personvern", updated: "Sist oppdatert" },
     footer: {
+      nav: "Bunnmeny",
       tagline: "Dagligvarepriser, enkelt.",
       product: "Produkt",
       support: "Hjelp",
       contact: "Kontakt",
-      rights: "Matpriser",
     },
-    notFound: { title: "Siden finnes ikke.", body: "Lenken kan være feil, eller siden er flyttet.", cta: "Til forsiden" },
+    notFound: {
+      title: "Siden finnes ikke.",
+      metaTitle: "404 – Siden finnes ikke – Matpriser",
+      body: "Lenken kan være feil, eller siden er flyttet.",
+      cta: "Til forsiden",
+    },
   },
   en: {
     meta: {
@@ -151,9 +166,9 @@ export const ui = {
       privacy: "Privacy",
       download: "Download",
       home: "Matpriser, home",
+      main: "Main",
       menu: "Menu",
       language: "Norsk",
-      languageLabel: "Bytt til norsk",
       skip: "Skip to content",
     },
     badges: { appStore: "Download on the App Store", googlePlay: "Get it on Google Play" },
@@ -168,8 +183,13 @@ export const ui = {
       ],
       chipPrice: { label: "Sour cream 17%", value: "Price history" },
       chipReceipt: { label: "Receipt scanned", value: "11 prices added" },
+      alts: {
+        product: "Product page with price history for sour cream",
+        search: "Search results for whole milk",
+        receipt: "Scanned KIWI receipt",
+      },
     },
-    stores: { title: "Prices and flyers from the largest chains" },
+    stores: { title: "Prices and flyers from the largest chains", pause: "Pause logos", play: "Play logos" },
     features: {
       eyebrow: "Features",
       title: "Everything you need to shop smarter.",
@@ -235,14 +255,17 @@ export const ui = {
     },
     privacy: { eyebrow: "Privacy", updated: "Last updated" },
     footer: {
+      nav: "Footer",
       tagline: "Grocery prices, made simple.",
       product: "Product",
       support: "Help",
       contact: "Contact",
-      rights: "Matpriser",
     },
-    notFound: { title: "This page does not exist.", body: "The link may be wrong, or the page has moved.", cta: "Go to the front page" },
+    notFound: {
+      title: "This page does not exist.",
+      metaTitle: "404 – Page not found – Matpriser",
+      body: "The link may be wrong, or the page has moved.",
+      cta: "Go to the front page",
+    },
   },
 } as const;
-
-export type UI = (typeof ui)[Lang];

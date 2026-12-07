@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { ANCHORS, route, ui, type Lang, type PageKey } from "@/i18n";
+import { ANCHORS, otherLang, route, switchRoute, ui, type Lang, type PageKey } from "@/i18n";
 
 interface Props {
   lang: Lang;
@@ -9,7 +9,7 @@ interface Props {
 
 const { lang, page } = Astro.props;
 const t = ui[lang].nav;
-const other: Lang = lang === "nb" ? "en" : "nb";
+const other = otherLang(lang);
 const home = route(lang, "home");
 const links = [
   { href: `${home}#${ANCHORS[lang].features}`, label: t.features, current: false },
@@ -17,14 +17,14 @@ const links = [
   { href: route(lang, "privacy"), label: t.privacy, current: page === "privacy" },
 ];
 const download = `${home}#${ANCHORS[lang].download}`;
-const switchHref = route(other, page ?? "home");
+const switchHref = switchRoute(lang, page);
 ---
 
 <header class="site-header" data-header>
   <div class="site-header__bar">
     <Logo href={home} label={t.home} />
 
-    <nav class="site-nav" aria-label={lang === "nb" ? "Hovedmeny" : "Main"}>
+    <nav class="site-nav" aria-label={t.main}>
       <ul>
         {
           links.map((l) => (
@@ -39,8 +39,8 @@ const switchHref = route(other, page ?? "home");
     </nav>
 
     <div class="site-header__actions">
-      <a class="lang-switch" href={switchHref} hreflang={other} lang={other} aria-label={t.languageLabel}>
-        {other.toUpperCase()}
+      <a class="lang-switch" href={switchHref} hreflang={other} lang={other}>
+        {other.toUpperCase()}<span class="visually-hidden"> – {t.language}</span>
       </a>
       <a class="btn btn--sm site-header__cta" href={download}>{t.download}</a>
 
@@ -48,7 +48,7 @@ const switchHref = route(other, page ?? "home");
         <summary aria-label={t.menu}>
           <span class="mobile-nav__icon" aria-hidden="true"><span></span><span></span></span>
         </summary>
-        <div class="mobile-nav__panel glass">
+        <nav class="mobile-nav__panel" aria-label={t.main}>
           <ul>
             {
               links.map((l) => (
@@ -64,7 +64,7 @@ const switchHref = route(other, page ?? "home");
             </li>
           </ul>
           <a class="btn mobile-nav__cta" href={download}>{t.download}</a>
-        </div>
+        </nav>
       </details>
     </div>
   </div>
@@ -283,7 +283,10 @@ const switchHref = route(other, page ?? "home");
     gap: var(--ds-space-5);
     width: min(320px, calc(100vw - 2 * var(--ds-space-5)));
     padding: var(--ds-space-5);
+    border: 1px solid var(--ds-color-border-subtle);
     border-radius: var(--ds-radius-xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-lg);
     transform-origin: top right;
     animation: menu-in var(--ds-motion-spring-snappy-duration) var(--ds-motion-spring-snappy);
   }

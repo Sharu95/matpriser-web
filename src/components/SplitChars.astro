@@ -1,0 +1,30 @@
+---
+// Splits heading text into characters at build time for the blur-in reveal.
+// Screen readers get the plain text; the split copy is aria-hidden.
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const MAX_STAGGER_INDEX = 24;
+const words = text.split(/\s+/);
+let index = 0;
+const split = words.map((word) => [...word].map((char) => ({ char, i: Math.min(index++, MAX_STAGGER_INDEX) })));
+---
+
+<span class="visually-hidden">{text}</span><span aria-hidden="true"
+  >{
+    split.map((chars, wi) => (
+      <>
+        <span class="reveal-word">
+          {chars.map(({ char, i }) => (
+            <span class="reveal-char" style={`--reveal-c: ${i}`}>
+              {char}
+            </span>
+          ))}
+        </span>
+        {wi < split.length - 1 && " "}
+      </>
+    ))
+  }</span
+>

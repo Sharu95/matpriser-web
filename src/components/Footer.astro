@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { ANCHORS, LINKS, route, ui, type Lang, type PageKey } from "@/i18n";
+import { ANCHORS, LINKS, otherLang, route, switchRoute, ui, type Lang, type PageKey } from "@/i18n";
 
 interface Props {
   lang: Lang;
@@ -9,7 +9,7 @@ interface Props {
 
 const { lang, page } = Astro.props;
 const t = ui[lang];
-const other: Lang = lang === "nb" ? "en" : "nb";
+const other = otherLang(lang);
 const home = route(lang, "home");
 const year = new Date().getFullYear();
 ---
@@ -21,13 +21,13 @@ const year = new Date().getFullYear();
       <p class="t-small">{t.footer.tagline}</p>
     </div>
 
-    <nav class="footer__cols" aria-label="Footer">
+    <nav class="footer__cols" aria-label={t.footer.nav}>
       <div>
         <h2 class="t-caption footer__title">{t.footer.product}</h2>
         <ul>
           <li><a href={`${home}#${ANCHORS[lang].features}`}>{t.nav.features}</a></li>
-          <li><a href={LINKS.appStore} rel="noopener">App Store</a></li>
-          <li><a href={LINKS.googlePlay} rel="noopener">Google Play</a></li>
+          <li><a href={LINKS.appStore}>App Store</a></li>
+          <li><a href={LINKS.googlePlay}>Google Play</a></li>
         </ul>
       </div>
       <div>
@@ -36,21 +36,21 @@ const year = new Date().getFullYear();
           <li><a href={route(lang, "help")}>{t.nav.help}</a></li>
           <li><a href={route(lang, "privacy")}>{t.nav.privacy}</a></li>
           <li>
-            <a href={route(other, page ?? "home")} hreflang={other} lang={other}>{t.nav.language}</a>
+            <a href={switchRoute(lang, page)} hreflang={other} lang={other}>{t.nav.language}</a>
           </li>
         </ul>
       </div>
       <div>
         <h2 class="t-caption footer__title">{t.footer.contact}</h2>
         <ul>
-          <li><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
-          <li><a href={LINKS.instagram} rel="noopener">Instagram</a></li>
+          <li><a href={LINKS.mailto}>{LINKS.email}</a></li>
+          <li><a href={LINKS.instagram}>Instagram</a></li>
         </ul>
       </div>
     </nav>
   </div>
   <div class="container footer__bottom t-caption">
-    <span>© {year} {t.footer.rights}</span>
+    <span>© {year} Matpriser</span>
   </div>
 </footer>
 

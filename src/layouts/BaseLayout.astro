@@ -9,52 +9,65 @@ interface Props {
   page: PageKey | null;
   title: string;
   description: string;
+  noindex?: boolean;
 }
 
-const { lang, page, title, description } = Astro.props;
+const { lang, page, title, description, noindex = false } = Astro.props;
 const t = ui[lang];
-const site = Astro.site ?? new URL("https://www.matpriser.io");
-const canonical = new URL(Astro.url.pathname, site).href;
+const site = Astro.site!;
+const canonical = noindex ? null : new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(withBase("/og.png"), site).href;
 const alternates = page ? LANGS.map((l) => ({ lang: l, href: new URL(route(l, page), site).href })) : [];
-const homeAlternate = page ? new URL(route("nb", page), site).href : null;
+const defaultAlternate = page ? new URL(route("nb", page), site).href : null;
+const ogLocale: Record<Lang, string> = { nb: "nb_NO", en: "en_US" };
 ---
 
 <!doctype html>
-<html lang={lang === "nb" ? "nb" : "en"}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-    {homeAlternate && <link rel="alternate" hreflang="x-default" href={homeAlternate} />}
+    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate} />}
     <meta name="theme-color" content="#fdfaf6" />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase("/favicon-32.png")} />
     <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+    <link rel="sitemap" href={withBase("/sitemap.xml")} />
 
     <meta property="og:site_name" content="Matpriser" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content={lang === "nb" ? "nb_NO" : "en_US"} />
+    <meta property="og:image:alt" content={t.hero.title} />
+    <meta property="og:locale" content={ogLocale[lang]} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="apple-itunes-app" content="app-id=6754206132" />
 
+    <!-- Hide reveal targets before first paint; show everything if the reveal module never runs. -->
     <script is:inline>
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-reveal");
+      (function () {
+        var root = document.documentElement;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        root.classList.add("js-reveal");
+        setTimeout(function () {
+          if (!root.dataset.revealReady) root.classList.remove("js-reveal");
+        }, 2500);
+      })();
     </script>
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#innhold">{t.nav.skip}</a>
+    <a class="skip-link" href="#main">{t.nav.skip}</a>
     <Header lang={lang} page={page} />
-    <main id="innhold">
+    <main id="main">
       <slot />
     </main>
     <Footer lang={lang} page={page} />

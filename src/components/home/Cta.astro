@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import SplitChars from "@/components/SplitChars.astro";
 import Phone from "@/components/Phone.astro";
 import StoreBadges from "@/components/StoreBadges.astro";
 import icon from "@/assets/icon.png";
@@ -19,7 +20,7 @@ const t = ui[lang].cta;
     <div class="cta__panel">
       <div class="cta__copy">
         <Image src={icon} alt="" width={72} height={72} densities={[1, 2]} class="cta__icon" data-reveal="up" />
-        <h2 id="cta-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+        <h2 id="cta-title" class="t-heading-lg" data-reveal="chars"><SplitChars text={t.title} /></h2>
         <p class="t-lead cta__lead" data-reveal="up" style="--reveal-delay: 200ms">{t.lead}</p>
         <div data-reveal="up" style="--reveal-delay: 300ms">
           <StoreBadges lang={lang} />
@@ -47,9 +48,13 @@ const t = ui[lang].cta;
     border-radius: var(--ds-radius-3xl);
     background:
       radial-gradient(80% 90% at 85% 100%, var(--ds-color-secondary-default), transparent 70%),
-      linear-gradient(160deg, var(--ds-primitive-orange-7), var(--ds-color-accent-default) 55%, var(--ds-color-accent-hover));
+      linear-gradient(160deg, var(--ds-color-accent-gradient-start), var(--ds-color-accent-default) 55%, var(--ds-color-accent-hover));
     color: var(--ds-color-text-on-accent);
     box-shadow: var(--ds-shadow-glow);
+  }
+
+  .cta__panel :focus-visible {
+    outline-color: var(--ds-color-text-on-accent);
   }
 
   .cta__copy {

@@ -18,6 +18,7 @@ const withEmail = (text: string) => text.split(LINKS.email);
 <div class="faq" data-reveal-group>
   {
     items.map((item) => (
+      <div>
       <details class="faq__item" name={groupName} id={anchors ? item.id : undefined}>
         <summary class="faq__q">
           <span class="t-heading-sm">{item.question}</span>
@@ -30,7 +31,7 @@ const withEmail = (text: string) => text.split(LINKS.email);
                 {withEmail(block).map((part, i, parts) => (
                   <>
                     {part}
-                    {i < parts.length - 1 && <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>}
+                    {i < parts.length - 1 && <a href={LINKS.mailto}>{LINKS.email}</a>}
                   </>
                 ))}
               </p>
@@ -50,6 +51,7 @@ const withEmail = (text: string) => text.split(LINKS.email);
           )}
         </div>
       </details>
+      </div>
     ))
   }
 </div>

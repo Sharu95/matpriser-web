@@ -1,5 +1,6 @@
 ---
 import Phone from "@/components/Phone.astro";
+import SplitChars from "@/components/SplitChars.astro";
 import pricetags from "@/assets/screens/pricetags.png";
 import receipt from "@/assets/screens/receipt.png";
 import product from "@/assets/screens/product.png";
@@ -22,17 +23,17 @@ interface Card {
   key: Key;
   screen: ImageMetadata;
   size: "half" | "third";
-  tone: "plain" | "warm" | "peach";
+  warm?: boolean;
 }
 
 const cards: Card[] = [
-  { key: "hunter", screen: pricetags, size: "half", tone: "warm" },
-  { key: "receipt", screen: receipt, size: "half", tone: "plain" },
-  { key: "history", screen: product, size: "third", tone: "plain" },
-  { key: "lists", screen: list, size: "third", tone: "peach" },
-  { key: "offers", screen: offers, size: "third", tone: "plain" },
-  { key: "search", screen: search, size: "half", tone: "plain" },
-  { key: "favorites", screen: favorites, size: "half", tone: "warm" },
+  { key: "hunter", screen: pricetags, size: "half", warm: true },
+  { key: "receipt", screen: receipt, size: "half" },
+  { key: "history", screen: product, size: "third" },
+  { key: "lists", screen: list, size: "third" },
+  { key: "offers", screen: offers, size: "third" },
+  { key: "search", screen: search, size: "half" },
+  { key: "favorites", screen: favorites, size: "half" },
 ];
 ---
 
@@ -40,25 +41,23 @@ const cards: Card[] = [
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
-      <h2 id="features-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+      <h2 id="features-title" class="t-heading-lg" data-reveal="chars"><SplitChars text={t.title} /></h2>
       <p class="t-lead" data-reveal="up" style="--reveal-delay: 200ms">{t.lead}</p>
     </div>
 
     <ul class="bento">
       {
         cards.map((c, i) => (
-          <li
-            class:list={["card", `card--${c.size}`, `card--${c.tone}`]}
-            data-reveal="up"
-            style={`--reveal-i: ${i % 3}`}
-          >
-            <div class="card__copy">
-              <h3 class="t-heading-md">{t.items[c.key].title}</h3>
-              <p class="t-small">{t.items[c.key].body}</p>
-            </div>
-            <div class="card__media">
-              <Phone src={c.screen} alt="" sizes="(min-width: 900px) 260px, 60vw" />
-            </div>
+          <li class:list={["bento__item", `bento__item--${c.size}`]} data-reveal="up" style={`--reveal-i: ${i % 3}`}>
+            <article class:list={["card", { "card--warm": c.warm }]}>
+              <div class="card__copy">
+                <h3 class="t-heading-md">{t.items[c.key].title}</h3>
+                <p class="t-small">{t.items[c.key].body}</p>
+              </div>
+              <div class="card__media">
+                <Phone src={c.screen} alt="" sizes="(min-width: 1000px) 230px, 60vw" />
+              </div>
+            </article>
           </li>
         ))
       }
@@ -72,6 +71,10 @@ const cards: Card[] = [
     gap: var(--ds-space-5);
     padding: 0;
     list-style: none;
+  }
+
+  .bento__item {
+    display: grid;
   }
 
   .card {
@@ -90,17 +93,10 @@ const cards: Card[] = [
   }
 
   .card--warm {
+    border-color: var(--ds-color-accent-border);
     background:
-      radial-gradient(120% 80% at 50% 110%, var(--ds-primitive-orange-4), transparent 70%),
+      radial-gradient(120% 80% at 50% 110%, var(--ds-color-accent-wash), transparent 70%),
       var(--ds-color-surface-warm);
-    border-color: var(--ds-primitive-orange-3);
-  }
-
-  .card--peach {
-    background:
-      radial-gradient(120% 80% at 50% 110%, var(--ds-color-secondary-default), transparent 70%),
-      var(--ds-color-secondary-subtle);
-    border-color: var(--ds-color-secondary-subtle);
   }
 
   .card__copy {
@@ -138,7 +134,7 @@ const cards: Card[] = [
       grid-template-columns: repeat(2, 1fr);
     }
 
-    .card:last-child {
+    .bento__item:last-child {
       grid-column: span 2;
     }
   }
@@ -148,23 +144,23 @@ const cards: Card[] = [
       grid-template-columns: repeat(6, 1fr);
     }
 
-    .card--half {
+    .bento__item--half {
       grid-column: span 3;
     }
 
-    .card--third {
+    .bento__item--third {
       grid-column: span 2;
     }
 
-    .card--half .card__media {
+    .bento__item--half .card__media {
       height: 320px;
     }
 
-    .card--half .card__media :global(.phone) {
+    .bento__item--half .card__media :global(.phone) {
       width: 230px;
     }
 
-    .card--third .card__media :global(.phone) {
+    .bento__item--third .card__media :global(.phone) {
       width: 210px;
     }
   }

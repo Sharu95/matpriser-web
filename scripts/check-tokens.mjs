@@ -1,8 +1,9 @@
 // Fails the build when source code uses a --ds-* variable that tokens.css does not define.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = new URL("../src/", import.meta.url).pathname;
+const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const tokensCss = readFileSync(join(SRC, "styles/tokens.css"), "utf8");
 const defined = new Set([...tokensCss.matchAll(/(--ds-[a-z0-9-]+):/g)].map((m) => m[1]));
 

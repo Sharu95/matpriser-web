@@ -11,7 +11,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang];
-const doc = lang === "nb" ? privacyNb : privacyEn;
+const doc = { nb: privacyNb, en: privacyEn }[lang];
 const { Content } = doc;
 const { title, updated } = doc.frontmatter as { title: string; updated: string };
 ---
@@ -22,7 +22,7 @@ const { title, updated } = doc.frontmatter as { title: string; updated: string }
   </PageHeader>
 
   <div class="container">
-    <article class="prose" data-reveal="up">
+    <article class="prose">
       <Content />
     </article>
   </div>

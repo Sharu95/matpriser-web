@@ -7,7 +7,7 @@ const t = ui.nb.notFound;
 const en = ui.en.notFound;
 ---
 
-<BaseLayout lang="nb" page={null} title={`404 – ${t.title}`} description={t.body}>
+<BaseLayout lang="nb" page={null} title={t.metaTitle} description={t.body} noindex>
   <PageHeader eyebrow="404" title={t.title} lead={t.body}>
     <div class="actions" data-reveal="up" style="--reveal-delay: 350ms">
       <a class="btn" href={route("nb", "home")}>{t.cta}<span class="arrow" aria-hidden="true">→</span></a>

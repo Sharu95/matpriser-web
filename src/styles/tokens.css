@@ -38,9 +38,11 @@
   --ds-color-surface-sunken: var(--ds-primitive-sand-2);
   --ds-color-surface-warm: var(--ds-primitive-orange-2);
   --ds-color-surface-inverse: var(--ds-primitive-sand-12);
+  --ds-color-surface-inverse-hover: var(--ds-primitive-sand-11);
   --ds-color-border-default: var(--ds-primitive-sand-5);
   --ds-color-border-subtle: var(--ds-primitive-sand-4);
   --ds-color-border-strong: var(--ds-primitive-sand-9);
+  --ds-color-border-inverse: var(--ds-primitive-sand-11);
   --ds-color-text-primary: var(--ds-primitive-sand-12);
   --ds-color-text-secondary: var(--ds-primitive-sand-11);
   --ds-color-text-tertiary: var(--ds-primitive-sand-10);
@@ -52,6 +54,9 @@
   --ds-color-accent-subtle: var(--ds-primitive-orange-3);
   --ds-color-accent-text: var(--ds-primitive-orange-11);
   --ds-color-accent-glow: var(--ds-primitive-orange-6);
+  --ds-color-accent-border: var(--ds-primitive-orange-3);
+  --ds-color-accent-wash: var(--ds-primitive-orange-4);
+  --ds-color-accent-gradient-start: var(--ds-primitive-orange-7);
   --ds-color-secondary-default: var(--ds-primitive-peach-5);
   --ds-color-secondary-subtle: var(--ds-primitive-peach-3);
   --ds-color-secondary-text: var(--ds-primitive-peach-11);
@@ -59,7 +64,7 @@
   --ds-color-success-subtle: var(--ds-primitive-green-3);
   --ds-color-success-solid: var(--ds-primitive-green-9);
   --ds-color-focus: var(--ds-primitive-orange-10);
-  --ds-color-glass-regular: #fdfaf6a6;
+  --ds-color-glass-regular: #fdfaf6d1;
   --ds-color-glass-thin: #ffffff8c;
   --ds-color-glass-highlight: #ffffffa6;
   --ds-color-glass-fallback-regular: #fdfaf6f2;
@@ -211,6 +216,9 @@
   --ds-material-glass-thin-border: var(--ds-color-glass-highlight);
   --ds-material-glass-thin-shadow: var(--ds-shadow-lg);
   --ds-material-glass-thin-fallback: var(--ds-color-glass-fallback-thin);
+  --ds-opacity-ambient: 0.55;
+  --ds-opacity-glow: 0.35;
+  --ds-opacity-muted: 0.6;
   --ds-layer-base: 0;
   --ds-layer-raised: 10;
   --ds-layer-sticky: 100;

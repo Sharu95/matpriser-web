@@ -1,4 +1,5 @@
 ---
+import SplitChars from "@/components/SplitChars.astro";
 import FaqList from "@/components/FaqList.astro";
 import { route, ui, type Lang } from "@/i18n";
 import { FAQ } from "@/i18n/faq";
@@ -9,14 +10,15 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].faqTeaser;
-const items = FAQ[lang].slice(0, 4);
+const TEASER_COUNT = 4;
+const items = FAQ[lang].slice(0, TEASER_COUNT);
 ---
 
 <section class="section faq-teaser" aria-labelledby="faq-title">
   <div class="container faq-teaser__grid">
     <div class="faq-teaser__head">
       <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
-      <h2 id="faq-title" class="t-heading-lg" data-reveal="chars">{t.title}</h2>
+      <h2 id="faq-title" class="t-heading-lg" data-reveal="chars"><SplitChars text={t.title} /></h2>
       <a class="link-arrow" href={route(lang, "help")} data-reveal="up" style="--reveal-delay: 200ms">
         {t.all}<span class="arrow" aria-hidden="true">→</span>
       </a>

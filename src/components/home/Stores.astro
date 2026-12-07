@@ -16,6 +16,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const t = ui[lang].stores;
 const stores = [
   { src: meny, name: "MENY" },
   { src: kiwi, name: "KIWI" },
@@ -30,9 +31,14 @@ const stores = [
 ];
 ---
 
-<section class="stores" aria-labelledby="stores-title">
-  <div class="container">
-    <h2 id="stores-title" class="t-caption stores__title" data-reveal="up">{ui[lang].stores.title}</h2>
+<section class="stores" aria-labelledby="stores-title" data-stores>
+  <div class="container stores__head">
+    <h2 id="stores-title" class="t-caption stores__title" data-reveal="up">{t.title}</h2>
+    <button class="stores__toggle" type="button" aria-pressed="false" data-pause={t.pause} data-play={t.play}>
+      <span class="visually-hidden">{t.pause}</span>
+      <svg class="stores__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"></path></svg>
+      <svg class="stores__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"></path></svg>
+    </button>
   </div>
   <div class="stores__viewport" data-reveal="up" style="--reveal-delay: 150ms">
     <div class="stores__track">
@@ -51,7 +57,66 @@ const stores = [
   </div>
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>("[data-stores]").forEach((section) => {
+    const button = section.querySelector<HTMLButtonElement>(".stores__toggle");
+    const label = button?.querySelector(".visually-hidden");
+    if (!button || !label) return;
+    button.addEventListener("click", () => {
+      const paused = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(paused));
+      label.textContent = (paused ? button.dataset.play : button.dataset.pause) ?? "";
+      section.toggleAttribute("data-paused", paused);
+    });
+  });
+</script>
+
 <style>
+  .stores__head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-3);
+  }
+
+  .stores__toggle {
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-hit-target);
+    height: var(--ds-size-hit-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text-tertiary);
+    cursor: pointer;
+    transition: background-color var(--ds-duration-instant) var(--ds-easing-standard);
+  }
+
+  .stores__toggle svg {
+    width: var(--ds-space-5);
+    height: var(--ds-space-5);
+  }
+
+  .stores__icon-play,
+  [data-paused] .stores__icon-pause {
+    display: none;
+  }
+
+  [data-paused] .stores__icon-play {
+    display: block;
+  }
+
+  [data-paused] .stores__track {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stores__toggle:hover {
+      background: var(--ds-color-surface-sunken);
+      color: var(--ds-color-text-primary);
+    }
+  }
   .stores {
     display: grid;
     gap: var(--ds-space-7);
@@ -95,7 +160,7 @@ const stores = [
     max-width: 120px;
     object-fit: contain;
     filter: grayscale(1);
-    opacity: 0.6;
+    opacity: var(--ds-opacity-muted);
     transition:
       filter var(--ds-duration-base) var(--ds-easing-standard),
       opacity var(--ds-duration-base) var(--ds-easing-standard);
@@ -115,6 +180,10 @@ const stores = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .stores__toggle {
+      display: none;
+    }
+
     .stores__track {
       width: auto;
       animation: none;

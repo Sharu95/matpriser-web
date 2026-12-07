@@ -246,9 +246,6 @@ button {
   box-shadow: 0 0 0 4px var(--ds-color-accent-subtle);
 }
 
-.accent-text {
-  color: var(--ds-color-accent-default);
-}
 
 /* ---------- Materials ---------- */
 .glass {
@@ -278,9 +275,14 @@ button {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-thin {
+  .glass {
     background: var(--ds-material-glass-regular-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-thin {
+    background: var(--ds-material-glass-thin-fallback);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -333,7 +335,7 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    --btn-bg: var(--ds-primitive-sand-11);
+    --btn-bg: var(--ds-color-surface-inverse-hover);
   }
 
   .btn--ghost:hover {
@@ -378,10 +380,6 @@ button {
   display: inline-block;
 }
 
-.js-reveal [data-reveal="chars"]:not([data-split]) {
-  opacity: 0;
-}
-
 .js-reveal [data-reveal="chars"] .reveal-char {
   opacity: 0;
   filter: blur(var(--ds-motion-blur-enter));
@@ -406,7 +404,6 @@ button {
 
 .js-reveal [data-reveal="rise"] {
   opacity: 0;
-  filter: blur(var(--ds-motion-blur-enter));
   transform: translateY(var(--ds-motion-distance-xl)) scale(var(--ds-motion-scale-enter));
 }
 
@@ -414,7 +411,6 @@ button {
 .js-reveal [data-reveal="rise"] {
   transition:
     opacity var(--ds-duration-reveal) var(--ds-easing-enter),
-    filter var(--ds-duration-reveal) var(--ds-easing-enter),
     transform var(--ds-duration-reveal) var(--ds-easing-enter);
   transition-delay: calc(var(--reveal-delay, 0ms) + var(--reveal-i, 0) * var(--ds-motion-stagger));
 }
@@ -422,7 +418,6 @@ button {
 .js-reveal [data-reveal="up"].is-revealed,
 .js-reveal [data-reveal="rise"].is-revealed {
   opacity: 1;
-  filter: none;
   transform: none;
 }
 

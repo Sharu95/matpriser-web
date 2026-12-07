@@ -1,5 +1,6 @@
 ---
 import Phone from "@/components/Phone.astro";
+import SplitChars from "@/components/SplitChars.astro";
 import StoreBadges from "@/components/StoreBadges.astro";
 import product from "@/assets/screens/product.png";
 import search from "@/assets/screens/search.png";
@@ -12,10 +13,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].hero;
-const alt =
-  lang === "nb"
-    ? { product: "Produktside med prisutvikling for Lettrømme 17 %", search: "Søkeresultater for helmelk", receipt: "Skannet kvittering fra KIWI" }
-    : { product: "Product page with price history for sour cream", search: "Search results for whole milk", receipt: "Scanned KIWI receipt" };
+const alt = t.alts;
 ---
 
 <section class="hero">
@@ -27,7 +25,7 @@ const alt =
   <div class="container hero__grid">
     <div class="hero__copy">
       <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
-      <h1 class="t-display hero__title" data-reveal="chars">{t.title}</h1>
+      <h1 class="t-display hero__title" data-reveal="chars"><SplitChars text={t.title} /></h1>
       <p class="t-lead hero__lead" data-reveal="up" style="--reveal-delay: 350ms">{t.lead}</p>
       <div data-reveal="up" style="--reveal-delay: 500ms">
         <StoreBadges lang={lang} />
@@ -52,7 +50,7 @@ const alt =
         <Phone src={receipt} alt={alt.receipt} sizes="(min-width: 900px) 270px, 34vw" eager />
       </div>
       <div class="hero__phone hero__phone--front" data-reveal="rise" style="--reveal-delay: 100ms">
-        <Phone src={product} alt={alt.product} sizes="(min-width: 900px) 340px, 46vw" eager />
+        <Phone src={product} alt={alt.product} sizes="(min-width: 900px) 340px, 46vw" eager priority />
       </div>
 
       <div class="chip glass-thin chip--price" data-reveal="up" style="--reveal-delay: 900ms">
@@ -99,8 +97,8 @@ const alt =
   .hero__blob {
     position: absolute;
     border-radius: var(--ds-radius-full);
-    opacity: 0.55;
-    animation: drift var(--ds-duration-ambient) ease-in-out infinite alternate;
+    opacity: var(--ds-opacity-ambient);
+    animation: drift var(--ds-duration-ambient) var(--ds-easing-in-out) infinite alternate;
   }
 
   .hero__blob--a {
@@ -210,7 +208,7 @@ const alt =
     gap: var(--ds-space-4);
     padding: var(--ds-space-3) var(--ds-space-5) var(--ds-space-3) var(--ds-space-3);
     border-radius: var(--ds-radius-full);
-    animation: float var(--ds-duration-float) ease-in-out infinite alternate;
+    animation: float var(--ds-duration-float) var(--ds-easing-in-out) infinite alternate;
   }
 
   .chip__text {
@@ -305,11 +303,6 @@ const alt =
   }
 
   @media (min-width: 900px) {
-    .hero {
-      padding-top: calc(var(--ds-size-header) + var(--ds-size-header-inset) + var(--ds-space-10));
-      padding-bottom: var(--ds-space-11);
-    }
-
     .hero__grid {
       grid-template-columns: 1fr 1fr;
       gap: var(--ds-space-8);
