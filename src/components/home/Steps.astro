@@ -1,5 +1,6 @@
 ---
 import SplitChars from "@/components/SplitChars.astro";
+import StoreBadges from "@/components/StoreBadges.astro";
 import { ui, type Lang } from "@/i18n";
 
 interface Props {
@@ -25,6 +26,11 @@ const t = ui[lang].steps;
             </span>
             <h3 class="t-heading-sm">{item.title}</h3>
             <p class="t-small">{item.body}</p>
+            {i === 0 && (
+              <div class="step__badges">
+                <StoreBadges lang={lang} />
+              </div>
+            )}
           </li>
         ))
       }
@@ -64,6 +70,10 @@ const t = ui[lang].steps;
     font-size: var(--ds-font-heading-sm-size);
     font-weight: var(--ds-font-display-weight);
     font-variant-numeric: tabular-nums;
+  }
+
+  .step__badges {
+    margin-top: var(--ds-space-2);
   }
 
   @media (min-width: 900px) {
