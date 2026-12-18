@@ -1,0 +1,524 @@
+---
+import { statSync } from "node:fs";
+import { join } from "node:path";
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import founderPhoto from "@/assets/press/sharu.jpg";
+import { LINKS, route, ui, withBase, type Lang } from "@/i18n";
+import { graph, organizationId } from "@/seo/schema";
+
+interface Props {
+  lang: Lang;
+}
+
+interface Asset {
+  label: string;
+  file: string;
+  kind: "image" | "video";
+  width: number;
+  height: number;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const p = t.press;
+const site = Astro.site!;
+const url = new URL(route(lang, "press"), site).href;
+const ANCHOR = lang === "nb" ? "ressurser" : "assets";
+
+const fileSize = (file: string) => {
+  const bytes = statSync(join(process.cwd(), "public", file)).size;
+  const fmt = new Intl.NumberFormat(lang === "nb" ? "nb-NO" : "en-GB", { maximumFractionDigits: 1 });
+  return bytes >= 1_000_000 ? `${fmt.format(bytes / 1_000_000)} MB` : `${fmt.format(Math.round(bytes / 1000))} kB`;
+};
+
+const extension = (file: string) => file.split(".").pop()!.toUpperCase();
+
+const ASSETS: Asset[] = [
+  { label: p.assets.logo, file: "presse/matpriser-logo.svg", kind: "image", width: 100, height: 100 },
+  { label: p.assets.icon, file: "presse/matpriser-ikon.png", kind: "image", width: 1024, height: 1024 },
+  { label: p.assets.portrait, file: "presse/sharu-kulam.jpg", kind: "image", width: 1600, height: 1600 },
+  { label: p.assets.header, file: `presse/${lang}/header.png`, kind: "image", width: 3840, height: 1646 },
+  { label: p.assets.overview, file: `presse/${lang}/oversikt.png`, kind: "image", width: 5244, height: 2950 },
+  { label: p.assets.banner, file: `presse/${lang}/banner.png`, kind: "image", width: 1024, height: 500 },
+  ...(["01", "02", "03", "04"] as const).map((n) => ({
+    label: `${p.assets.screen} ${Number(n)}`,
+    file: `presse/${lang}/skjermbilde-${n}.png`,
+    kind: "image" as const,
+    width: 1080,
+    height: 1920,
+  })),
+  { label: p.assets.video, file: `presse/${lang}/video.mp4`, kind: "video", width: 886, height: 1920 },
+];
+
+const zip = `presse/${lang}/matpriser-presse-${lang}.zip`;
+
+const jsonLd = graph({
+  "@type": "WebPage",
+  "@id": url,
+  url,
+  name: t.meta.pressTitle,
+  description: t.meta.pressDescription,
+  inLanguage: lang,
+  publisher: { "@id": organizationId(site) },
+});
+---
+
+<BaseLayout lang={lang} page="press" title={t.meta.pressTitle} description={t.meta.pressDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader eyebrow={p.eyebrow} title={p.title} lead={p.lead}>
+    <div class="press__actions" data-reveal="up" style="--reveal-delay: 350ms">
+      <a class="btn" href={`#${ANCHOR}`}>{p.ctaAssets}<span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn btn--ghost" href={LINKS.mailto}>{p.ctaContact}</a>
+    </div>
+  </PageHeader>
+
+  <div class="container press">
+    <section class="press__about" aria-labelledby="press-about">
+      <div class="press__about-copy" data-reveal="up">
+        <h2 id="press-about" class="t-heading-md">{p.aboutTitle}</h2>
+        <p class="t-lead">{p.about}</p>
+        <h3 class="t-heading-sm">{p.featuresTitle}</h3>
+        <ul class="press__features">
+          {p.features.map((feature) => <li>{feature}</li>)}
+        </ul>
+      </div>
+      <aside class="press__facts" aria-labelledby="press-facts" data-reveal="up" style="--reveal-delay: 150ms">
+        <h2 id="press-facts" class="t-caption press__caption">{p.factsTitle}</h2>
+        <dl>
+          {
+            p.facts.map((fact) => (
+              <div>
+                <dt class="t-small">{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="press__stores">
+          <a class="link-arrow" href={LINKS.appStore}>App Store<span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href={LINKS.googlePlay}>Google Play<span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="press__privacy" aria-labelledby="press-privacy" data-reveal="up">
+      <div class="press__privacy-head">
+        <h2 id="press-privacy" class="t-heading-md">{p.privacyTitle}</h2>
+        <p class="t-lead">{p.privacyLead}</p>
+      </div>
+      <ul class="press__points">
+        {
+          p.privacyPoints.map((point) => (
+            <li>
+              <h3 class="t-heading-sm">{point.title}</h3>
+              <p class="t-small">{point.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="press__founder" aria-labelledby="press-founder" data-reveal="up">
+      <Image
+        src={founderPhoto}
+        alt={p.founderName}
+        width={160}
+        height={160}
+        densities={[1, 2]}
+        class="press__photo"
+        loading="lazy"
+      />
+      <div class="press__founder-copy">
+        <h2 id="press-founder" class="t-caption press__caption">{p.founderTitle}</h2>
+        <p class="t-heading-sm">{p.founderName}</p>
+        <p class="t-small press__muted">{p.founderRole}</p>
+        <p>{p.founderBio}</p>
+      </div>
+    </section>
+
+    <section class="press__assets" id={ANCHOR} aria-labelledby="press-assets">
+      <div class="press__assets-head" data-reveal="up">
+        <div>
+          <h2 id="press-assets" class="t-heading-md">{p.assetsTitle}</h2>
+          <p class="t-small press__muted">{p.assetsLead}</p>
+        </div>
+        <a class="btn" href={withBase(`/${zip}`)} download>
+          {p.downloadAll}<span class="t-caption press__size">{fileSize(zip)}</span>
+        </a>
+      </div>
+      <ul class="press__grid" data-reveal-group>
+        {
+          ASSETS.map((asset) => (
+            <li class="press__asset">
+              <a class="press__preview" href={withBase(`/${asset.file}`)} download aria-label={`${p.download}: ${asset.label}`}>
+                {asset.kind === "video" ? (
+                  <video src={withBase(`/${asset.file}`)} muted playsinline preload="metadata" width={asset.width} height={asset.height} />
+                ) : (
+                  <img src={withBase(`/${asset.file}`)} alt="" width={asset.width} height={asset.height} loading="lazy" decoding="async" />
+                )}
+              </a>
+              <div class="press__asset-meta">
+                <div>
+                  <p class="t-label">{asset.label}</p>
+                  <p class="t-caption press__muted">
+                    {extension(asset.file)} · {fileSize(asset.file)}
+                  </p>
+                </div>
+                <a class="btn btn--sm btn--ghost" href={withBase(`/${asset.file}`)} download>
+                  {p.download}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="press__boilerplate" aria-labelledby="press-boilerplate" data-reveal="up">
+      <div class="press__boilerplate-head">
+        <div>
+          <h2 id="press-boilerplate" class="t-heading-md">{p.boilerplateTitle}</h2>
+          <p class="t-small press__muted">{p.boilerplateLead}</p>
+        </div>
+        <button class="btn btn--sm btn--ghost" type="button" data-copy="press-boilerplate-text" data-copied={p.copied} hidden>
+          {p.copy}
+        </button>
+      </div>
+      <blockquote id="press-boilerplate-text" class="press__quote">{p.boilerplate}</blockquote>
+    </section>
+
+    <aside class="press__contact" aria-labelledby="press-contact" data-reveal="up">
+      <div>
+        <h2 id="press-contact" class="t-heading-md">{p.contactTitle}</h2>
+        <p class="t-small">{p.contactBody}</p>
+      </div>
+      <dl class="press__contact-list">
+        <div>
+          <dt class="t-caption press__muted">{p.founderName}</dt>
+          <dd class="t-small">{p.founderRole}</dd>
+        </div>
+        <div>
+          <dt class="t-caption press__muted">{p.email}</dt>
+          <dd><a class="link-arrow" href={LINKS.mailto}>{LINKS.email}</a></dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  // The copy button is an enhancement; the text stays selectable without JS.
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    const source = document.getElementById(button.dataset.copy ?? "");
+    if (!source || !navigator.clipboard) return;
+    const label = button.textContent ?? "";
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent?.trim() ?? "");
+        button.textContent = button.dataset.copied ?? label;
+        setTimeout(() => (button.textContent = label), 1800);
+      } catch (err) {
+        console.error("Failed to copy press text:", err);
+      }
+    });
+  });
+</script>
+
+<style>
+  .press {
+    display: grid;
+    gap: var(--ds-space-section-mobile);
+  }
+
+  .press__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-3);
+    margin-top: var(--ds-space-stack-sm);
+  }
+
+  .press__caption {
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--ds-color-text-secondary);
+  }
+
+  .press__muted {
+    color: var(--ds-color-text-secondary);
+  }
+
+  .press__about {
+    display: grid;
+    gap: var(--ds-space-10);
+    align-items: start;
+  }
+
+  .press__about-copy {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    max-width: var(--ds-size-prose);
+  }
+
+  .press__about-copy h3 {
+    margin-top: var(--ds-space-stack-sm);
+  }
+
+  .press__features {
+    display: grid;
+    gap: var(--ds-space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__features li {
+    display: grid;
+    grid-template-columns: var(--ds-space-5) 1fr;
+    gap: var(--ds-space-3);
+  }
+
+  .press__features li::before {
+    content: "";
+    width: var(--ds-space-2);
+    height: var(--ds-space-2);
+    margin-top: calc((1lh - var(--ds-space-2)) / 2);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-accent-default);
+  }
+
+  .press__facts {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-2xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  .press__facts dl {
+    display: grid;
+    margin: 0;
+  }
+
+  .press__facts dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-space-4);
+    padding-block: var(--ds-space-4);
+    border-bottom: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .press__facts dt {
+    color: var(--ds-color-text-secondary);
+  }
+
+  .press__facts dd {
+    margin: 0;
+    font-weight: var(--ds-font-label-weight);
+    text-align: right;
+  }
+
+  .press__stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2) var(--ds-space-7);
+  }
+
+  .press__privacy {
+    display: grid;
+    gap: var(--ds-space-stack-lg);
+    padding: var(--ds-space-inset-xl);
+    border: 1px solid var(--ds-color-accent-border);
+    border-radius: var(--ds-radius-3xl);
+    background:
+      radial-gradient(100% 120% at 100% 0%, var(--ds-color-accent-wash), transparent 60%),
+      var(--ds-color-surface-warm);
+  }
+
+  .press__privacy-head {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+    max-width: var(--ds-size-prose);
+  }
+
+  .press__points {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__points li {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+  }
+
+  .press__founder {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--ds-space-7);
+    align-items: start;
+    max-width: var(--ds-size-prose);
+  }
+
+  .press__photo {
+    width: var(--ds-size-founder-photo);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--ds-radius-2xl);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  .press__founder-copy {
+    display: grid;
+    gap: var(--ds-space-2);
+  }
+
+  .press__assets {
+    display: grid;
+    gap: var(--ds-space-stack-lg);
+    scroll-margin-top: calc(var(--ds-size-header) + var(--ds-space-8));
+  }
+
+  .press__assets-head,
+  .press__boilerplate-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--ds-space-stack-sm);
+  }
+
+  .press__assets-head > div,
+  .press__boilerplate-head > div {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+  }
+
+  .press__size {
+    color: inherit;
+    opacity: var(--ds-opacity-muted);
+  }
+
+  .press__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--ds-space-gutter);
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__asset {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    overflow: hidden;
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-2xl);
+    background: var(--ds-color-surface-default);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  .press__preview {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    padding: var(--ds-space-5);
+    background: var(--ds-color-surface-sunken);
+  }
+
+  .press__preview img,
+  .press__preview video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .press__asset {
+    transition: border-color var(--ds-duration-quick) var(--ds-easing-standard);
+  }
+
+  .press__asset-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-inset-sm);
+  }
+
+  .press__boilerplate {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    max-width: 880px;
+  }
+
+  .press__quote {
+    margin: 0;
+    padding: var(--ds-space-inset-md);
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-xl);
+    background: var(--ds-color-surface-default);
+    font-size: var(--ds-font-lead-size);
+    line-height: var(--ds-font-lead-line-height);
+  }
+
+  .press__contact {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-color-border-default);
+    border-radius: var(--ds-radius-2xl);
+    background: var(--ds-color-surface-default);
+  }
+
+  .press__contact > div {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+  }
+
+  .press__contact-list {
+    display: grid;
+    gap: var(--ds-space-stack-sm);
+    margin: 0;
+  }
+
+  .press__contact-list dd {
+    margin: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .press__asset:hover {
+      border-color: var(--ds-color-accent-border);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .press__contact-list {
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+      gap: var(--ds-space-10);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .press {
+      gap: var(--ds-space-section);
+    }
+
+    .press__about {
+      grid-template-columns: 1.4fr 1fr;
+      gap: var(--ds-space-13);
+    }
+
+    .press__points {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--ds-space-10);
+    }
+  }
+</style>

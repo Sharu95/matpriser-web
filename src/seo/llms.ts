@@ -27,6 +27,7 @@ const links = (site: URL, lang: Lang) =>
   [
     `- [${ui[lang].nav.help}](${url(site, route(lang, "help"))})`,
     `- [${ui[lang].nav.privacy}](${url(site, route(lang, "privacy"))})`,
+    `- [${ui[lang].nav.press}](${url(site, route(lang, "press"))}): facts, images, logo and press contact`,
     `- [App Store](${LINKS.appStore})`,
     `- [Google Play](${LINKS.googlePlay})`,
     `- [Instagram](${LINKS.instagram})`,

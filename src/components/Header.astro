@@ -15,6 +15,7 @@ const links = [
   { href: `${home}#${ANCHORS[lang].features}`, label: t.features, current: false },
   { href: route(lang, "help"), label: t.help, current: page === "help" },
   { href: route(lang, "privacy"), label: t.privacy, current: page === "privacy" },
+  { href: route(lang, "press"), label: t.press, current: page === "press" },
 ];
 const download = `${home}#${ANCHORS[lang].download}`;
 const switchHref = switchRoute(lang, page);
