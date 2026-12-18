@@ -115,7 +115,7 @@ export const ui = {
     },
     community: {
       eyebrow: "Slik får vi prisene",
-      title: "Automatisk innhenting – og et fellesskap av prisjegere.",
+      title: "Automatisk innhenting – og et fellesskap av bidrag.",
       items: [
         { title: "Hentet daglig", body: "Vi henter priser automatisk hver dag der det lar seg gjøre." },
         { title: "Fra tilbudsavisene", body: "Tilbud og kampanjepriser leses ut av tilbudsavisene." },
@@ -239,7 +239,7 @@ export const ui = {
     },
     community: {
       eyebrow: "Where prices come from",
-      title: "Automatic collection – and a community of price hunters.",
+      title: "Automatic collection – and a community of contributions.",
       items: [
         { title: "Collected daily", body: "We fetch prices automatically every day wherever possible." },
         { title: "From the flyers", body: "Offers and campaign prices are read from the weekly flyers." },
