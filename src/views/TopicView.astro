@@ -1,0 +1,181 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import FaqList from "@/components/FaqList.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import Phone from "@/components/Phone.astro";
+import StoreBadges from "@/components/StoreBadges.astro";
+import productPage from "@/assets/screens/product.png";
+import listOverview from "@/assets/screens/compare.png";
+import offersPage from "@/assets/screens/offers.png";
+import homeScreen from "@/assets/screens/home.png";
+import scannedReceipt from "@/assets/screens/receipt.png";
+import { route, ui, type Lang } from "@/i18n";
+import { TOPIC_KEYS, TOPICS, type TopicKey } from "@/i18n/topics";
+import { appId, faqPage, graph, organizationId } from "@/seo/schema";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  lang: Lang;
+  topic: TopicKey;
+}
+
+const { lang, topic } = Astro.props;
+const t = ui[lang];
+const page = TOPICS[lang][topic];
+const site = Astro.site!;
+const url = new URL(route(lang, topic), site).href;
+
+const SCREENS: Record<TopicKey, ImageMetadata> = {
+  compare: productPage,
+  list: listOverview,
+  flyers: offersPage,
+  loyalty: homeScreen,
+  receipts: scannedReceipt,
+};
+const related = TOPIC_KEYS.filter((key) => key !== topic);
+
+const jsonLd = graph(
+  {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: page.metaTitle,
+    description: page.metaDescription,
+    inLanguage: lang,
+    about: { "@id": appId(site, lang) },
+    publisher: { "@id": organizationId(site) },
+  },
+  faqPage(page.faq, `${url}#faq`),
+);
+---
+
+<BaseLayout lang={lang} page={topic} title={page.metaTitle} description={page.metaDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <PageHeader eyebrow={page.eyebrow} title={page.title} lead={page.lead} />
+
+  <div class="container topic">
+    <section class="topic__intro">
+      <ul class="topic__points" data-reveal-group>
+        {
+          page.points.map((point) => (
+            <li>
+              <h2 class="t-heading-sm">{point.title}</h2>
+              <p class="t-small">{point.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="topic__media" data-reveal="rise">
+        <Phone src={SCREENS[topic]} alt={page.screenAlt} sizes="(min-width: 900px) 300px, 60vw" />
+      </div>
+    </section>
+
+    <section class="topic__faq" aria-labelledby="topic-faq">
+      <h2 id="topic-faq" class="t-heading-md" data-reveal="up">{t.topic.faqTitle}</h2>
+      <FaqList items={page.faq} />
+    </section>
+
+    <section class="topic__cta" data-reveal="up">
+      <h2 class="t-heading-md">{t.topic.ctaTitle}</h2>
+      <StoreBadges lang={lang} />
+    </section>
+
+    <nav class="topic__related" aria-labelledby="topic-related">
+      <h2 id="topic-related" class="t-caption topic__related-title">{t.topic.related}</h2>
+      <ul>
+        {
+          related.map((key) => (
+            <li>
+              <a class="link-arrow" href={route(lang, key)}>
+                {TOPICS[lang][key].label}
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .topic {
+    display: grid;
+    gap: var(--ds-space-section-mobile);
+  }
+
+  .topic__intro {
+    display: grid;
+    gap: var(--ds-space-10);
+    align-items: center;
+  }
+
+  .topic__points {
+    display: grid;
+    gap: var(--ds-space-stack-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  .topic__points li {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+    max-width: 44ch;
+  }
+
+  .topic__media {
+    display: grid;
+    justify-items: center;
+  }
+
+  .topic__media :global(.phone) {
+    width: min(60vw, 300px);
+  }
+
+  .topic__faq {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    max-width: 880px;
+  }
+
+  .topic__cta {
+    display: grid;
+    gap: var(--ds-space-stack-md);
+    justify-items: start;
+    padding: var(--ds-space-inset-lg);
+    border: 1px solid var(--ds-color-accent-border);
+    border-radius: var(--ds-radius-2xl);
+    background:
+      radial-gradient(100% 120% at 100% 100%, var(--ds-color-accent-wash), transparent 60%),
+      var(--ds-color-surface-warm);
+  }
+
+  .topic__related {
+    display: grid;
+    gap: var(--ds-space-stack-xs);
+  }
+
+  .topic__related-title {
+    font-weight: var(--ds-font-eyebrow-weight);
+    letter-spacing: var(--ds-font-eyebrow-tracking);
+    text-transform: uppercase;
+  }
+
+  .topic__related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2) var(--ds-space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 900px) {
+    .topic {
+      gap: var(--ds-space-section);
+    }
+
+    .topic__intro {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

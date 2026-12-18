@@ -4,6 +4,7 @@ import FaqList from "@/components/FaqList.astro";
 import PageHeader from "@/components/PageHeader.astro";
 import { LINKS, ui, type Lang } from "@/i18n";
 import { FAQ } from "@/i18n/faq";
+import { faqPage, graph } from "@/seo/schema";
 
 interface Props {
   lang: Lang;
@@ -12,18 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const items = FAQ[lang];
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: items.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer.map((b) => (typeof b === "string" ? b : b.list.join(" "))).join(" "),
-    },
-  })),
-};
+const jsonLd = graph(faqPage(items));
 ---
 
 <BaseLayout lang={lang} page="help" title={t.meta.helpTitle} description={t.meta.helpDescription}>

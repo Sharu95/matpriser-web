@@ -1,12 +1,38 @@
+import type { TopicKey } from "./topics";
+
 export const LANGS = ["nb", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
-export type PageKey = "home" | "help" | "privacy";
+export type PageKey = "home" | "help" | "privacy" | TopicKey;
 
 const ROUTES: Record<Lang, Record<PageKey, string>> = {
-  nb: { home: "/", help: "/hjelp/", privacy: "/personvern/" },
-  en: { home: "/en/", help: "/en/help/", privacy: "/en/privacy/" },
+  nb: {
+    home: "/",
+    help: "/hjelp/",
+    privacy: "/personvern/",
+    compare: "/sammenlign-matpriser/",
+    list: "/handleliste/",
+    flyers: "/tilbudsaviser/",
+    loyalty: "/trumf-rema-coop/",
+    receipts: "/kvitteringsskanner/",
+  },
+  en: {
+    home: "/en/",
+    help: "/en/help/",
+    privacy: "/en/privacy/",
+    compare: "/en/compare-grocery-prices/",
+    list: "/en/shopping-list/",
+    flyers: "/en/weekly-flyers/",
+    loyalty: "/en/trumf-rema-coop/",
+    receipts: "/en/receipt-scanner/",
+  },
 };
+
+const LANG_PREFIX = /^\/(en\/)?/;
+const TRAILING_SLASH = /\/$/;
+
+/** Path segment of a topic page, for the static paths of the [topic] routes. */
+export const routeSlug = (lang: Lang, topic: TopicKey) => ROUTES[lang][topic].replace(LANG_PREFIX, "").replace(TRAILING_SLASH, "");
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -34,9 +60,9 @@ export const LINKS = {
 export const ui = {
   nb: {
     meta: {
-      title: "Matpriser – se hva maten faktisk koster",
+      title: "Matpriser – dagligvarepriser, tilbud og handleliste",
       description:
-        "Matpriser-appen gjør dagligvarehandelen enklere. Se priser, historiske priser, følg favoritter og oppdater priser med vår automatiske prisskanner, raskt og enkelt.",
+        "Gratisappen for dagligvarer i Norge: sammenlign priser, se ukens tilbud, finn den billigste handlelisten og koble til Trumf, Rema og Coop.",
       helpTitle: "Hjelp og ofte stilte spørsmål – Matpriser",
       helpDescription: "Svar på det folk lurer på om Matpriser: skanneren, prisjeger-modus, tilbud, butikker og priser.",
       privacyTitle: "Personvern – Matpriser",
@@ -146,9 +172,11 @@ export const ui = {
       nav: "Bunnmeny",
       tagline: "Dagligvarepriser, enkelt.",
       product: "Produkt",
+      topics: "Funksjoner",
       support: "Hjelp",
       contact: "Kontakt",
     },
+    topic: { faqTitle: "Vanlige spørsmål", ctaTitle: "Last ned Matpriser gratis.", related: "Mer i Matpriser" },
     notFound: {
       title: "Siden finnes ikke.",
       metaTitle: "404 – Siden finnes ikke – Matpriser",
@@ -158,9 +186,9 @@ export const ui = {
   },
   en: {
     meta: {
-      title: "Matpriser – see what groceries really cost",
+      title: "Matpriser – grocery prices, offers and shopping lists",
       description:
-        "The Matpriser app makes grocery shopping in Norway easier. See prices and price history, follow favourites and update prices with our automatic price scanner.",
+        "The free grocery app for Norway: compare prices, see this week's offers, find the cheapest shopping list and connect Trumf, Rema and Coop.",
       helpTitle: "Help and FAQ – Matpriser",
       helpDescription: "Answers about Matpriser: the scanner, price hunter mode, offers, stores and prices.",
       privacyTitle: "Privacy Policy – Matpriser",
@@ -270,9 +298,11 @@ export const ui = {
       nav: "Footer",
       tagline: "Grocery prices, made simple.",
       product: "Product",
+      topics: "Features",
       support: "Help",
       contact: "Contact",
     },
+    topic: { faqTitle: "Common questions", ctaTitle: "Get Matpriser for free.", related: "More in Matpriser" },
     notFound: {
       title: "This page does not exist.",
       metaTitle: "404 – Page not found – Matpriser",

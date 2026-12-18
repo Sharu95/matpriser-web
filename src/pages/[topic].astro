@@ -1,0 +1,13 @@
+---
+import TopicView from "@/views/TopicView.astro";
+import { routeSlug } from "@/i18n";
+import { TOPIC_KEYS } from "@/i18n/topics";
+import type { InferGetStaticPropsType } from "astro";
+
+export const getStaticPaths = () => TOPIC_KEYS.map((topic) => ({ params: { topic: routeSlug("nb", topic) }, props: { topic } }));
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { topic } = Astro.props;
+---
+
+<TopicView lang="nb" topic={topic} />

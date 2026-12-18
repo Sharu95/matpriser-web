@@ -1,6 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import { ANCHORS, LINKS, otherLang, route, switchRoute, ui, type Lang, type PageKey } from "@/i18n";
+import { TOPIC_KEYS, TOPICS } from "@/i18n/topics";
 
 interface Props {
   lang: Lang;
@@ -28,6 +29,12 @@ const year = new Date().getFullYear();
           <li><a href={`${home}#${ANCHORS[lang].features}`}>{t.nav.features}</a></li>
           <li><a href={LINKS.appStore}>App Store</a></li>
           <li><a href={LINKS.googlePlay}>Google Play</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="t-caption footer__title">{t.footer.topics}</h2>
+        <ul>
+          {TOPIC_KEYS.map((key) => <li><a href={route(lang, key)}>{TOPICS[lang][key].label}</a></li>)}
         </ul>
       </div>
       <div>

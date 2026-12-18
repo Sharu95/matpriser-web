@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
 import { LANGS, route, type PageKey } from "@/i18n";
+import { TOPIC_KEYS } from "@/i18n/topics";
 
-const PAGES: PageKey[] = ["home", "help", "privacy"];
+const PAGES: PageKey[] = ["home", ...TOPIC_KEYS, "help", "privacy"];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = LANGS.flatMap((lang) =>
