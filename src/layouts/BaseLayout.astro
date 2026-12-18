@@ -51,14 +51,16 @@ const ogLocale: Record<Lang, string> = { nb: "nb_NO", en: "en_US" };
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="apple-itunes-app" content="app-id=6754206132" />
 
-    <!-- Hide reveal targets before first paint; show everything if the reveal module never runs. -->
+    <!-- Hide reveal targets before first paint; show everything if the reveal module never runs.
+         js-story pre-enables the pinned feature story so it doesn't shift layout when its module runs. -->
     <script is:inline>
       (function () {
         var root = document.documentElement;
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        root.classList.add("js-reveal");
+        root.classList.add("js-reveal", "js-story");
         setTimeout(function () {
           if (!root.dataset.revealReady) root.classList.remove("js-reveal");
+          if (!root.dataset.storyReady) root.classList.remove("js-story");
         }, 2500);
       })();
     </script>

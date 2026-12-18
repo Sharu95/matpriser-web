@@ -6,18 +6,19 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   sizes: string;
+  widths?: number[];
   eager?: boolean;
   priority?: boolean;
   class?: string;
 }
 
-const { src, alt, sizes, eager = false, priority = false, class: className } = Astro.props;
+const { src, alt, sizes, widths = [300, 450, 600], eager = false, priority = false, class: className } = Astro.props;
 ---
 
 <Image
   src={src}
   alt={alt}
-  widths={[300, 450, 600]}
+  widths={widths}
   width={600}
   sizes={sizes}
   format="webp"

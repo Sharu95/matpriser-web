@@ -80,12 +80,14 @@ Rules:
 | Page transitions | Cross-document View Transitions: crossfade plus `distance.md`. The logo and header persist (`view-transition-name`). |
 | Ambient | Hero blobs drift (`duration.ambient`), chips float (`duration.float`), store marquee (`duration.marquee`, with a pause button and hover pause) |
 | Scroll-linked | Hero phones get parallax through `animation-timeline: scroll()` (feature-detected). It uses only `translate` and `rotate`, so it composes with reveals. |
+| Feature story | Desktop only (`.js-story`, set before first paint, skipped for reduced motion). The section pins, and scroll progress is scrubbed by `src/scripts/feature-story.ts`. Each step holds, then the next raw screen slides up inside a fixed device frame (`bezel.png` + `screen-mask.png`) while the device moves between one 3D pose per chapter. Two steps push in on a focus point and show a glass chip. Text flips with hysteresis so scroll jitter doesn't flicker. Transforms only. |
 
 Reduced motion:
 - `.js-reveal` is never set, so all content is visible at once.
 - When the reveal script fails, a 2.5 s fallback in the head removes `.js-reveal`.
 - Durations collapse to 1ms.
 - Parallax, the marquee and the ambient loops stop. The marquee becomes a wrapped logo grid.
+- The feature story does not pin. It shows the same cards as mobile.
 
 Springs are defined as `{ duration, bounce }`. They are generated to `linear()` easings plus settle durations (`--ds-motion-spring-*-duration`).
 
@@ -99,6 +101,7 @@ Springs are defined as `{ duration, bounce }`. They are generated to `linear()` 
 | Button | `.btn`, `.btn--ghost`, `.btn--sm` in `global.css` | Dark pill as primary. Orange is reserved for panels and glow. |
 | Store badges | `src/components/StoreBadges.astro` | Official Apple and Google badges per language. Do not restyle them. |
 | Phone | `src/components/Phone.astro` | Screenshot exports already include the device frame and shadow on a transparent background. Responsive WebP; `priority` only for the LCP image. |
+| Feature story | `src/components/home/Features.astro` | Mobile, tablet, no JS and reduced motion: sticky cards that stack under the header. Desktop: pinned scroll story with a layered device (edge layers, masked display with raw screens, frame on top). |
 | FAQ | `src/components/FaqList.astro` | Animated `<details>`, optional exclusive group, hash deep links |
 | Page header | `src/components/PageHeader.astro` | Warm gradient intro for subpages |
 | Eyebrow / text styles | `.eyebrow`, `.t-*` in `global.css` | |

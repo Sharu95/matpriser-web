@@ -75,35 +75,41 @@ export const ui = {
     features: {
       eyebrow: "Funksjoner",
       title: "Alt du trenger for en smartere handletur.",
-      lead: "Søk, sammenlign og bidra – Matpriser samler priser, produktinfo og tilbud på ett sted.",
+      chapters: {
+        before: "Før handleturen",
+        store: "I butikken",
+        after: "Etter handleturen",
+      },
       items: {
-        hunter: {
-          title: "Prisjeger-modus",
-          body: "Gå full prisjeger i butikken: ta bilde av prislappen eller strekkoden, og last opp prisene når du er ferdig.",
-        },
-        receipt: {
-          title: "Kvitteringsskanner",
-          body: "Skann kvitteringen etter handleturen. Appen kjenner igjen produktene og registrerer prisene for deg.",
-        },
-        history: {
-          title: "Prisutvikling",
-          body: "Se hvordan prisen har endret seg over tid, og hvor varen er billigst akkurat nå.",
-        },
-        lists: {
-          title: "Handlelister",
-          body: "Planlegg handleturen og se hva listen koster i hver butikk.",
-        },
         offers: {
           title: "Tilbudsaviser",
-          body: "Alle tilbudsavisene samlet, med tilbud som passer for deg.",
+          body: "Alle ukens tilbud, samlet på ett sted.",
+        },
+        lists: {
+          title: "Handleliste",
+          body: "Se hvor handlelisten din blir billigst.",
+          chip: { label: "Fordelt på butikker", value: "Spar 51 kr" },
         },
         search: {
           title: "Søk og skann",
-          body: "Finn produkter blant over 40 000 varer – søk på navn og merke, eller skann strekkoden.",
+          body: "Over 40 000 varer. Søk, eller skann strekkoden.",
         },
-        favorites: {
-          title: "Favoritter",
-          body: "Rask tilgang til favorittene dine: produktinfo, næringsinnhold, ingredienser og pris.",
+        history: {
+          title: "Prisutvikling",
+          body: "Se hvor varen er billigst – nå og over tid.",
+        },
+        hunter: {
+          title: "Prisjeger",
+          body: "Ta bilde av prislappen. Last opp når du er ferdig.",
+        },
+        sync: {
+          title: "Trumf, Rema og Coop",
+          body: "Koble til, så hentes kjøpene dine automatisk.",
+          chip: { label: "Ingen kvittering å skanne", value: "Kjøp hentes automatisk" },
+        },
+        receipt: {
+          title: "Kvitteringsskanner",
+          body: "Handlet et annet sted? Skann kvitteringen.",
         },
       },
     },
@@ -193,35 +199,41 @@ export const ui = {
     features: {
       eyebrow: "Features",
       title: "Everything you need to shop smarter.",
-      lead: "Search, compare and contribute – Matpriser brings prices, product info and offers together in one place.",
+      chapters: {
+        before: "Before you shop",
+        store: "In the store",
+        after: "After you shop",
+      },
       items: {
-        hunter: {
-          title: "Price hunter mode",
-          body: "Go full price hunter in store: snap the price tag or the barcode, then upload all prices when you are done.",
-        },
-        receipt: {
-          title: "Receipt scanner",
-          body: "Scan your receipt after shopping. The app recognises the products and registers the prices for you.",
-        },
-        history: {
-          title: "Price history",
-          body: "See how a price has changed over time, and where it is cheapest right now.",
-        },
-        lists: {
-          title: "Shopping lists",
-          body: "Plan your trip and see what your list costs in each store.",
-        },
         offers: {
           title: "Weekly flyers",
-          body: "All the store flyers in one place, with offers that fit you.",
+          body: "Every offer this week, in one place.",
+        },
+        lists: {
+          title: "Shopping list",
+          body: "See where your list is cheapest.",
+          chip: { label: "Split across stores", value: "Save 51 kr" },
         },
         search: {
           title: "Search and scan",
-          body: "Find products among more than 40,000 items – search by name and brand, or scan the barcode.",
+          body: "Over 40,000 items. Search, or scan the barcode.",
         },
-        favorites: {
-          title: "Favourites",
-          body: "Quick access to your favourites: product info, nutrition, ingredients and price.",
+        history: {
+          title: "Price history",
+          body: "See where it is cheapest – now and over time.",
+        },
+        hunter: {
+          title: "Price hunter",
+          body: "Snap the price tag. Upload when you are done.",
+        },
+        sync: {
+          title: "Trumf, Rema and Coop",
+          body: "Connect, and your purchases sync automatically.",
+          chip: { label: "No receipt to scan", value: "Purchases sync automatically" },
+        },
+        receipt: {
+          title: "Receipt scanner",
+          body: "Shopped somewhere else? Scan the receipt.",
         },
       },
     },

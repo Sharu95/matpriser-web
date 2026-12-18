@@ -1,15 +1,26 @@
 ---
+import { Image } from "astro:assets";
 import Phone from "@/components/Phone.astro";
 import SplitChars from "@/components/SplitChars.astro";
-import pricetags from "@/assets/screens/pricetags.png";
-import receipt from "@/assets/screens/receipt.png";
-import product from "@/assets/screens/product.png";
-import list from "@/assets/screens/list.png";
 import offers from "@/assets/screens/offers.png";
+import compare from "@/assets/screens/compare.png";
 import search from "@/assets/screens/search.png";
-import favorites from "@/assets/screens/favorites.png";
+import product from "@/assets/screens/product.png";
+import pricetags from "@/assets/screens/pricetags.png";
+import home from "@/assets/screens/home.png";
+import receipt from "@/assets/screens/receipt.png";
+import rawOffers from "@/assets/screens/raw/offers.png";
+import rawCompare from "@/assets/screens/raw/compare.png";
+import rawSearch from "@/assets/screens/raw/search.png";
+import rawProduct from "@/assets/screens/raw/product.png";
+import rawPricetags from "@/assets/screens/raw/pricetags.png";
+import rawHome from "@/assets/screens/raw/home.png";
+import rawReceipt from "@/assets/screens/raw/receipt.png";
+import bezel from "@/assets/device/bezel.png";
+import screenMask from "@/assets/device/screen-mask.png";
 import { ANCHORS, ui, type Lang } from "@/i18n";
 import type { ImageMetadata } from "astro";
+import type { Pose } from "@/scripts/feature-story";
 
 interface Props {
   lang: Lang;
@@ -19,22 +30,41 @@ const { lang } = Astro.props;
 const t = ui[lang].features;
 
 type Key = keyof typeof t.items;
-interface Card {
+type Chapter = keyof typeof t.chapters;
+
+interface Step {
   key: Key;
+  chapter: Chapter;
+  /** Framed export for the compact rows. */
+  framed: ImageMetadata;
+  /** Raw screen that slides inside the stage's device frame. */
   screen: ImageMetadata;
-  size: "half" | "third";
-  warm?: boolean;
+  pose: Pose;
 }
 
-const cards: Card[] = [
-  { key: "hunter", screen: pricetags, size: "half", warm: true },
-  { key: "receipt", screen: receipt, size: "half" },
-  { key: "history", screen: product, size: "third" },
-  { key: "lists", screen: list, size: "third" },
-  { key: "offers", screen: offers, size: "third" },
-  { key: "search", screen: search, size: "half" },
-  { key: "favorites", screen: favorites, size: "half" },
+// One camera pose per chapter. Zoom targets are fractions of the device frame.
+const BEFORE = { ry: -14, rx: 4 };
+const STORE = { ry: 14, rx: 4 };
+const AFTER = { ry: 0, rx: 0 };
+
+const steps: Step[] = [
+  { key: "offers", chapter: "before", framed: offers, screen: rawOffers, pose: BEFORE },
+  { key: "lists", chapter: "before", framed: compare, screen: rawCompare, pose: { ...BEFORE, zoom: { x: 0.38, y: 0.5, scale: 1.65 } } },
+  { key: "search", chapter: "store", framed: search, screen: rawSearch, pose: STORE },
+  { key: "history", chapter: "store", framed: product, screen: rawProduct, pose: STORE },
+  { key: "hunter", chapter: "store", framed: pricetags, screen: rawPricetags, pose: STORE },
+  { key: "sync", chapter: "after", framed: home, screen: rawHome, pose: { ...AFTER, zoom: { x: 0.36, y: 0.32, scale: 1.65 } } },
+  { key: "receipt", chapter: "after", framed: receipt, screen: rawReceipt, pose: AFTER },
 ];
+
+// Layers behind the frame that give the device its side thickness when it turns.
+const EDGE_LAYERS = [1, 2, 3, 4, 5];
+
+const isChapterStart = (i: number) => i === 0 || steps[i - 1].chapter !== steps[i].chapter;
+const chipOf = (key: Key) => {
+  const item = t.items[key];
+  return "chip" in item ? item.chip : undefined;
+};
 ---
 
 <section class="section features" id={ANCHORS[lang].features} aria-labelledby="features-title">
@@ -42,126 +72,382 @@ const cards: Card[] = [
     <div class="section-head">
       <p class="eyebrow" data-reveal="up">{t.eyebrow}</p>
       <h2 id="features-title" class="t-heading-lg" data-reveal="chars"><SplitChars text={t.title} /></h2>
-      <p class="t-lead" data-reveal="up" style="--reveal-delay: 200ms">{t.lead}</p>
     </div>
 
-    <ul class="bento">
-      {
-        cards.map((c, i) => (
-          <li class:list={["bento__item", `bento__item--${c.size}`]} data-reveal="up" style={`--reveal-i: ${i % 3}`}>
-            <article class:list={["card", { "card--warm": c.warm }]}>
-              <div class="card__copy">
-                <h3 class="t-heading-md">{t.items[c.key].title}</h3>
-                <p class="t-small">{t.items[c.key].body}</p>
-              </div>
-              <div class="card__media">
-                <Phone src={c.screen} alt="" sizes="(min-width: 1000px) 230px, 60vw" />
-              </div>
-            </article>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="story" data-story data-poses={JSON.stringify(steps.map((s) => s.pose))} style={`--steps: ${steps.length}`}>
+      <div class="story__pin" data-pin>
+        <div class="story__copy">
+          <ol class="story__steps">
+            {
+              steps.map((s, i) => {
+                const chip = chipOf(s.key);
+                return (
+                  <li class="step" data-step data-index={i} style={`--i: ${i}`}>
+                    <p class="t-label step__chapter">{t.chapters[s.chapter]}</p>
+                    <div class="step__copy">
+                      <h3 class="t-heading-md step__title">{t.items[s.key].title}</h3>
+                      <p class="step__body">{t.items[s.key].body}</p>
+                      {chip && <p class="visually-hidden">{chip.label}: {chip.value}</p>}
+                    </div>
+                    <div class="step__media">
+                      <Phone src={s.framed} alt="" sizes="(min-width: 640px) 200px, 36vw" />
+                    </div>
+                  </li>
+                );
+              })
+            }
+          </ol>
+          <div class="story__progress" aria-hidden="true">
+            {steps.map((_, i) => <span class:list={["dot", { "dot--chapter": isChapterStart(i) && i > 0 }]} data-step-dot data-index={i} />)}
+          </div>
+        </div>
+
+        <div class="story__stage" aria-hidden="true">
+          <span class="stage__glow"></span>
+          <div class="stage__device" data-device style={`--screen-mask: url("${screenMask.src}")`}>
+            {EDGE_LAYERS.map((z) => <span class="stage__edge" style={`--z: ${z}`} />)}
+            <div class="stage__display">
+              {
+                steps.map((s, i) => (
+                  <Image class="stage__screen" data-screen data-index={i} src={s.screen} alt="" widths={[450, 900, 1320]} sizes="560px" format="webp" quality={82} />
+                ))
+              }
+            </div>
+            <Image class="stage__bezel" src={bezel} alt="" widths={[600, 1200, 1470]} sizes="560px" format="webp" quality={85} />
+          </div>
+          {
+            steps.map((s, i) => {
+              const chip = chipOf(s.key);
+              return (
+                chip && (
+                  <span class="callout glass-thin" data-callout data-index={i}>
+                    <span class="callout__icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    </span>
+                    <span class="callout__text">
+                      <span class="t-caption">{chip.label}</span>
+                      <span class="t-label">{chip.value}</span>
+                    </span>
+                  </span>
+                )
+              );
+            })
+          }
+        </div>
+      </div>
+      <div class="story__spacer" aria-hidden="true"></div>
+      {steps.map((_, i) => <span class="story__snap" aria-hidden="true" style={`--snap: ${i === steps.length - 1 ? i : i + 0.25}`} />)}
+    </div>
   </div>
 </section>
 
+<script>
+  import { initFeatureStory } from "@/scripts/feature-story";
+
+  document.querySelectorAll<HTMLElement>("[data-story]").forEach(initFeatureStory);
+</script>
+
 <style>
-  .bento {
+  /* Base (mobile, tablet, no JS, reduced motion): cards that stack under the header as you scroll. */
+  .story {
+    --step-scroll: 60vh;
+    --story-perspective: 1400px;
+    --story-glow: 560px;
+    --story-device: 340px;
+    --dot-active-scale: 1.5;
+  }
+
+  .story__steps {
     display: grid;
     gap: var(--ds-space-5);
     padding: 0;
     list-style: none;
   }
 
-  .bento__item {
+  .step {
+    position: sticky;
+    top: calc(var(--ds-size-header) + var(--ds-space-5) + var(--i) * var(--ds-space-3));
     display: grid;
-  }
-
-  .card {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: var(--ds-space-7);
-    padding: var(--ds-space-inset-lg) var(--ds-space-inset-lg) 0;
-    overflow: hidden;
+    grid-template-columns: 1fr minmax(0, 36%);
+    column-gap: var(--ds-space-6);
+    row-gap: var(--ds-space-3);
+    align-items: center;
+    padding: var(--ds-space-inset-md);
     border: 1px solid var(--ds-color-border-subtle);
     border-radius: var(--ds-radius-2xl);
     background: var(--ds-color-surface-default);
-    box-shadow: var(--ds-shadow-sm);
-    transition: box-shadow var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+    box-shadow: var(--ds-shadow-md);
   }
 
-  .card--warm {
-    border-color: var(--ds-color-accent-border);
-    background:
-      radial-gradient(120% 80% at 50% 110%, var(--ds-color-accent-wash), transparent 70%),
-      var(--ds-color-surface-warm);
+  .step__chapter {
+    grid-column: 1 / -1;
+    color: var(--ds-color-accent-text);
   }
 
-  .card__copy {
+  .step__copy {
     display: grid;
     gap: var(--ds-space-stack-xs);
-    max-width: 40ch;
   }
 
-  .card__media {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    height: 280px;
-    margin-inline: calc(-1 * var(--ds-space-inset-lg));
-    overflow: hidden;
+  .step__body {
+    color: var(--ds-color-text-secondary);
   }
 
-  .card__media :global(.phone) {
-    width: min(62%, 250px);
-    transition: transform var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+  .step__media :global(.phone) {
+    width: 100%;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover {
+  .story__progress,
+  .story__stage,
+  .story__spacer,
+  .story__snap {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .step {
+      grid-template-columns: 1fr 200px;
+      column-gap: var(--ds-space-10);
+    }
+  }
+
+  /* Desktop story: the section pins; scroll drives one step at a time (see feature-story.ts). */
+  @media (min-width: 1000px) {
+    /* Proximity, not mandatory: it settles on a nearby scene but never pulls the rest of the page in. */
+    :global(html.js-story) {
+      scroll-snap-type: y proximity;
+    }
+
+    :global(.js-story) .story {
+      position: relative;
+    }
+
+    /* One snap point per scene, where it is fully shown (and zoomed). The pin's sticky top equals
+       the page's scroll-padding-top, so a snap at offset y means the pin has travelled y. */
+    :global(.js-story) .story__snap {
+      position: absolute;
+      top: calc(var(--snap) * var(--step-scroll));
+      display: block;
+      /* Chrome ignores zero-size snap areas. */
+      width: 1px;
+      height: 1px;
+      scroll-snap-align: start;
+    }
+
+    :global(.js-story) .story__spacer {
+      display: block;
+      height: calc((var(--steps) - 1) * var(--step-scroll));
+    }
+
+    :global(.js-story) .story__pin {
+      position: sticky;
+      top: calc(var(--ds-size-header) + var(--ds-space-8));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--ds-space-10);
+      align-items: center;
+    }
+
+    :global(.js-story) .story__copy {
+      display: grid;
+      gap: var(--ds-space-9);
+    }
+
+    :global(.js-story) .story__steps {
+      gap: 0;
+    }
+
+    :global(.js-story) .step {
+      position: static;
+      grid-area: 1 / 1;
+      grid-template-columns: 1fr;
+      align-content: center;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      opacity: 0;
+      transform: translateY(var(--ds-motion-distance-lg));
+      transition:
+        opacity var(--ds-duration-base) var(--ds-easing-exit),
+        transform var(--ds-duration-base) var(--ds-easing-exit);
+    }
+
+    :global(.js-story) .step[data-state="past"] {
+      transform: translateY(calc(-1 * var(--ds-motion-distance-lg)));
+    }
+
+    :global(.js-story) .step[data-state="active"],
+    :global(.js-story) .step:first-child:not([data-state]) {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--ds-duration-slow) var(--ds-easing-enter),
+        transform var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+    }
+
+    :global(.js-story) .step__title {
+      font-size: var(--ds-font-heading-lg-size);
+      line-height: var(--ds-font-heading-lg-line-height);
+      letter-spacing: var(--ds-font-heading-lg-tracking);
+    }
+
+    :global(.js-story) .step__body {
+      max-width: 30ch;
+      font-size: var(--ds-font-lead-size);
+      line-height: var(--ds-font-lead-line-height);
+    }
+
+    :global(.js-story) .step__media {
+      display: none;
+    }
+
+    :global(.js-story) .story__progress {
+      display: flex;
+      align-items: center;
+      gap: var(--ds-space-3);
+    }
+
+    .dot {
+      width: var(--ds-space-3);
+      height: var(--ds-space-3);
+      border-radius: var(--ds-radius-full);
+      background: var(--ds-color-border-strong);
+      transition:
+        background-color var(--ds-duration-base) var(--ds-easing-standard),
+        transform var(--ds-motion-spring-snappy-duration) var(--ds-motion-spring-snappy);
+    }
+
+    .dot--chapter {
+      margin-left: var(--ds-space-5);
+    }
+
+    .dot[data-state="past"] {
+      background: var(--ds-color-accent-border);
+    }
+
+    .dot[data-state="active"] {
+      background: var(--ds-color-accent-default);
+      transform: scale(var(--dot-active-scale));
+    }
+
+    :global(.js-story) .story__stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      container-type: inline-size;
+      perspective: var(--story-perspective);
+    }
+
+    .stage__glow {
+      grid-area: 1 / 1;
+      width: var(--story-glow);
+      aspect-ratio: 1;
+      border-radius: var(--ds-radius-full);
+      background: radial-gradient(closest-side, var(--ds-color-accent-glow), transparent);
+      opacity: var(--ds-opacity-ambient);
+    }
+
+    /* Geometry of bezel.png (1470×3000): body inset 21/20px, screen 1320×2868 at 75/66px. */
+    .stage__device {
+      grid-area: 1 / 1;
+      position: relative;
+      width: min(var(--story-device), 72cqi, calc((100vh - var(--ds-size-header) - 2 * var(--ds-space-8)) * 0.49));
+      aspect-ratio: 1470 / 3000;
+      transform-style: preserve-3d;
+    }
+
+    .stage__edge {
+      position: absolute;
+      inset: 0.67% 1.43%;
+      border-radius: 14.4% / 6.9%;
+      background: linear-gradient(90deg, var(--ds-color-accent-text), var(--ds-color-accent-default) 50%, var(--ds-color-accent-text));
+      transform: translateZ(calc(var(--z) * -2px));
+    }
+
+    .stage__edge:last-of-type {
       box-shadow: var(--ds-shadow-lg);
     }
 
-    .card:hover .card__media :global(.phone) {
-      transform: translateY(calc(-1 * var(--ds-motion-distance-lg)));
-    }
-  }
-
-  @media (min-width: 640px) and (max-width: 999px) {
-    .bento {
-      grid-template-columns: repeat(2, 1fr);
+    .stage__display {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      -webkit-mask: var(--screen-mask) center / 100% 100% no-repeat;
+      mask: var(--screen-mask) center / 100% 100% no-repeat;
     }
 
-    .bento__item:last-child {
-      grid-column: span 2;
-    }
-  }
-
-  @media (min-width: 1000px) {
-    .bento {
-      grid-template-columns: repeat(6, 1fr);
-    }
-
-    .bento__item--half {
-      grid-column: span 3;
+    .stage__screen {
+      position: absolute;
+      top: 2.2%;
+      left: 5.1%;
+      width: 89.8%;
+      height: 95.6%;
+      max-width: none;
+      object-fit: cover;
+      visibility: hidden;
     }
 
-    .bento__item--third {
-      grid-column: span 2;
+    .stage__screen:first-child {
+      visibility: visible;
     }
 
-    .bento__item--half .card__media {
-      height: 320px;
+    .stage__bezel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: translateZ(1px);
+      pointer-events: none;
     }
 
-    .bento__item--half .card__media :global(.phone) {
-      width: 230px;
+    .callout {
+      position: absolute;
+      top: 62%;
+      left: 50%;
+      z-index: var(--ds-layer-raised);
+      display: flex;
+      align-items: center;
+      gap: var(--ds-space-4);
+      padding: var(--ds-space-3) var(--ds-space-5) var(--ds-space-3) var(--ds-space-3);
+      border-radius: var(--ds-radius-full);
+      white-space: nowrap;
+      translate: -50% 0;
+      opacity: 0;
+      transform: translateY(var(--ds-motion-distance-md)) scale(var(--ds-motion-scale-enter));
+      transition:
+        opacity var(--ds-duration-base) var(--ds-easing-exit),
+        transform var(--ds-duration-base) var(--ds-easing-exit);
     }
 
-    .bento__item--third .card__media :global(.phone) {
-      width: 210px;
+    .callout[data-shown] {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--ds-duration-slow) var(--ds-easing-enter),
+        transform var(--ds-motion-spring-smooth-duration) var(--ds-motion-spring-smooth);
+    }
+
+    .callout__text {
+      display: grid;
+    }
+
+    .callout__icon {
+      display: grid;
+      place-items: center;
+      width: var(--ds-size-control-sm);
+      height: var(--ds-size-control-sm);
+      border-radius: var(--ds-radius-full);
+      background: var(--ds-color-success-subtle);
+      color: var(--ds-color-success-default);
+    }
+
+    .callout__icon svg {
+      width: var(--ds-space-6);
+      height: var(--ds-space-6);
     }
   }
 </style>
