@@ -1,10 +1,10 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-// Preview: https://sharanankulam.com/matpriser-web (project page under the user site).
-// Production on www.matpriser.io: set SITE_URL=https://www.matpriser.io and BASE_PATH=/ , and add public/CNAME.
-const site = process.env.SITE_URL || "https://sharanankulam.com";
-const base = process.env.BASE_PATH || "/matpriser-web";
+// Production: https://www.matpriser.io. For a preview under a sub-path, set SITE_URL and BASE_PATH
+// (for example SITE_URL=https://sharanankulam.com BASE_PATH=/matpriser-web).
+const site = process.env.SITE_URL || "https://www.matpriser.io";
+const base = process.env.BASE_PATH || "/";
 
 export default defineConfig({
   site,
